@@ -1,0 +1,409 @@
+/* =========================================
+   GLOBAL STYLES
+========================================= */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #f8fafc;
+    color: #1e293b;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 12px;
+    z-index: 100;
+    padding: 12px 18px;
+    background: #ffffff;
+    color: #4338ca;
+    border: 2px solid #4338ca;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
+:focus-visible {
+    outline: 3px solid #818cf8;
+    outline-offset: 2px;
+}
+
+/* =========================================
+   AUTHENTICATION TABS
+========================================= */
+
+.auth-tab {
+    padding: 13px 10px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.auth-tab:hover {
+    color: #4338ca;
+}
+
+.auth-tab.active-tab {
+    color: #4338ca;
+    border-bottom-color: #4338ca;
+}
+
+/* =========================================
+   FORM INPUTS
+========================================= */
+
+.form-input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    color: #1e293b;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.form-input::placeholder {
+    color: #94a3b8;
+}
+
+.form-input:hover {
+    border-color: #94a3b8;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+
+.form-input:disabled,
+.readonly-input {
+    background-color: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.readonly-input:hover,
+.readonly-input:focus {
+    border-color: #cbd5e1;
+    box-shadow: none;
+}
+
+.form-input:user-invalid:not(:focus) {
+    border-color: #ef4444;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 20px;
+    color: #ffffff;
+    background: #4338ca;
+    border: 1px solid #4338ca;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.primary-btn:hover:not(:disabled) {
+    background: #3730a3;
+    border-color: #3730a3;
+    box-shadow: 0 4px 10px rgba(67, 56, 202, 0.18);
+}
+
+.primary-btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.primary-btn:disabled {
+    background: #a5b4fc;
+    border-color: #a5b4fc;
+    box-shadow: none;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background-color 0.2s ease;
+}
+
+.action-btn-primary {
+    color: #ffffff;
+    background: #4338ca;
+}
+
+.action-btn-primary:hover:not(:disabled) {
+    background: #3730a3;
+}
+
+.action-btn-success {
+    color: #047857;
+    background: #d1fae5;
+}
+
+.action-btn-success:hover:not(:disabled) {
+    background: #a7f3d0;
+}
+
+.action-btn-danger {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.action-btn-danger:hover:not(:disabled) {
+    background: #fecaca;
+}
+
+.action-btn-secondary {
+    color: #475569;
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+}
+
+.action-btn-secondary:hover:not(:disabled) {
+    background: #e2e8f0;
+}
+
+/* =========================================
+   CARDS & EMPTY STATES
+========================================= */
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 110px;
+    padding: 24px;
+    color: #94a3b8;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.drive-card {
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.drive-card:hover {
+    transform: translateY(-2px);
+    border-color: #c7d2fe;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+}
+
+.stat-card {
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.stat-card p {
+    margin: 0;
+}
+
+.stat-label {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.stat-value {
+    margin-top: 8px;
+    color: #1e293b;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.status-applied {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.status-shortlisted {
+    color: #047857;
+    background: #d1fae5;
+}
+
+.status-rejected {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+/* =========================================
+   TOAST NOTIFICATIONS
+========================================= */
+
+#toast {
+    max-width: min(90vw, 380px);
+    line-height: 1.5;
+    animation: toast-enter 0.2s ease-out;
+}
+
+.toast-success {
+    color: #ffffff;
+    background: #047857;
+}
+
+.toast-error {
+    color: #ffffff;
+    background: #b91c1c;
+}
+
+.toast-info {
+    color: #ffffff;
+    background: #334155;
+}
+
+@keyframes toast-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   TABLES & APPLICANTS
+========================================= */
+
+table {
+    border-collapse: collapse;
+}
+
+tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+th {
+    white-space: nowrap;
+}
+
+td {
+    vertical-align: middle;
+}
+
+#applicantsSection {
+    scroll-margin-top: 100px;
+}
+
+#applicantsTable select {
+    min-height: 34px;
+    padding: 6px 9px;
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+/* =========================================
+   RESPONSIVE & REDUCED MOTION
+========================================= */
+
+@media (max-width: 640px) {
+    .drive-card { padding: 17px; }
+    .stat-card { padding: 15px; }
+    .stat-value { font-size: 24px; }
+    .primary-btn { width: 100%; }
+    #logoutBtn { padding: 8px 12px; font-size: 12px; }
+    #navUser { gap: 8px; }
+    #authView { padding-left: 12px; padding-right: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

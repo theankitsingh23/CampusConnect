@@ -1,0 +1,1012 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CampusConnect - A centralized campus placement management portal for students and placement coordinators.">
+    <meta name="theme-color" content="#4338ca">
+
+    <title>CampusConnect | Placement Portal</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Skip Navigation -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div id="app" class="min-h-screen flex flex-col">
+
+        <!-- ==========================================
+             NAVIGATION BAR
+        =========================================== -->
+
+        <header class="sticky top-0 z-40 bg-indigo-700 text-white shadow-md">
+
+            <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4"
+                aria-label="Main navigation">
+
+                <a href="/" id="brand-link"
+                    class="text-2xl font-extrabold tracking-tight"
+                    aria-label="CampusConnect home">
+
+                    CampusConnect<span class="text-indigo-200">.</span>
+                </a>
+
+                <div id="navUser" class="hidden items-center gap-3 sm:gap-5">
+
+                    <div class="hidden text-right sm:block">
+                        <p id="navUserName" class="text-sm font-semibold"></p>
+                    </div>
+
+                    <span id="navUserRoleBadge"
+                        class="rounded-full bg-indigo-900 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
+                    </span>
+
+                    <button id="logoutBtn" type="button"
+                        class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700">
+                        Logout
+                    </button>
+
+                </div>
+
+            </nav>
+
+        </header>
+
+
+        <!-- ==========================================
+             GLOBAL TOAST NOTIFICATION
+        =========================================== -->
+
+        <div id="toast"
+            class="hidden fixed right-4 top-20 z-50 max-w-sm rounded-lg px-5 py-3 text-sm font-medium shadow-xl"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true">
+        </div>
+
+
+        <!-- ==========================================
+             MAIN CONTENT
+        =========================================== -->
+
+        <main id="main-content" class="flex-1">
+
+
+            <!-- ======================================
+                 AUTHENTICATION VIEW
+            ======================================= -->
+
+            <section id="authView"
+                class="mx-auto flex min-h-[calc(100vh-73px)] max-w-7xl items-center justify-center px-4 py-10">
+
+                <div class="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl lg:grid-cols-2">
+
+
+                    <!-- LEFT BRANDING PANEL -->
+
+                    <div class="hidden flex-col justify-between bg-gradient-to-br from-indigo-700 via-indigo-700 to-blue-800 p-10 text-white lg:flex">
+
+                        <div>
+
+                            <p class="mb-5 text-sm font-semibold uppercase tracking-[0.2em] text-indigo-200">
+                                Your Career Starts Here
+                            </p>
+
+                            <h1 class="text-4xl font-extrabold leading-tight tracking-tight">
+                                CampusConnect<span class="text-indigo-300">.</span>
+                            </h1>
+
+                            <p class="mt-6 max-w-md text-lg leading-relaxed text-indigo-100">
+                                Discover opportunities, connect with companies,
+                                and manage your campus placement journey from
+                                one centralized platform.
+                            </p>
+
+                            <div class="mt-10 space-y-5">
+
+                                <div class="flex items-center gap-4">
+                                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 font-bold">
+                                        01
+                                    </div>
+                                    <p class="text-sm text-indigo-100">
+                                        Explore placement opportunities
+                                    </p>
+                                </div>
+
+                                <div class="flex items-center gap-4">
+                                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 font-bold">
+                                        02
+                                    </div>
+                                    <p class="text-sm text-indigo-100">
+                                        Apply to eligible company drives
+                                    </p>
+                                </div>
+
+                                <div class="flex items-center gap-4">
+                                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 font-bold">
+                                        03
+                                    </div>
+                                    <p class="text-sm text-indigo-100">
+                                        Track your application progress
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <p class="text-xs text-indigo-200">
+                            Campus Placement Management System
+                        </p>
+
+                    </div>
+
+
+                    <!-- RIGHT AUTHENTICATION PANEL -->
+
+                    <div class="p-6 sm:p-10">
+
+                        <div class="mb-7">
+
+                            <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-indigo-600">
+                                Placement Portal
+                            </p>
+
+                            <h2 id="authHeading"
+                                class="text-3xl font-bold tracking-tight text-slate-900">
+                                Welcome back
+                            </h2>
+
+                            <p id="authSubheading"
+                                class="mt-2 text-sm text-slate-500">
+                                Sign in to access your CampusConnect account.
+                            </p>
+
+                        </div>
+
+
+                        <!-- AUTHENTICATION SWITCH -->
+
+                        <div class="mb-7 grid grid-cols-2 border-b border-slate-200">
+
+                            <button id="tabLogin"
+                                type="button"
+                                aria-pressed="true"
+                                class="auth-tab active-tab">
+                                Sign In
+                            </button>
+
+                            <button id="tabRegister"
+                                type="button"
+                                aria-pressed="false"
+                                class="auth-tab">
+                                Student Register
+                            </button>
+
+                        </div>
+
+
+                        <!-- LOGIN FORM -->
+
+                        <form id="loginForm"
+                            class="space-y-5"
+                            autocomplete="on">
+
+                            <div>
+
+                                <label for="loginEmail"
+                                    class="mb-2 block text-sm font-semibold text-slate-700">
+                                    Email Address
+                                </label>
+
+                                <input id="loginEmail"
+                                    name="email"
+                                    type="email"
+                                    required
+                                    maxlength="150"
+                                    autocomplete="username"
+                                    placeholder="student@campus.edu"
+                                    class="form-input">
+
+                            </div>
+
+
+                            <div>
+
+                                <label for="loginPassword"
+                                    class="mb-2 block text-sm font-semibold text-slate-700">
+                                    Password
+                                </label>
+
+                                <input id="loginPassword"
+                                    name="password"
+                                    type="password"
+                                    required
+                                    maxlength="72"
+                                    autocomplete="current-password"
+                                    placeholder="Enter your password"
+                                    class="form-input">
+
+                            </div>
+
+
+                            <button id="loginSubmitBtn"
+                                type="submit"
+                                class="primary-btn w-full">
+                                Sign In
+                            </button>
+
+
+                            <p class="pt-3 text-center text-sm text-slate-500">
+                                Don't have an account?
+
+                                <button id="showRegister"
+                                    type="button"
+                                    class="font-semibold text-indigo-600 hover:text-indigo-800">
+                                    Create an account
+                                </button>
+                            </p>
+
+                        </form>
+
+
+                        <!-- REGISTRATION FORM -->
+
+                        <form id="registerForm"
+                            class="hidden space-y-4"
+                            autocomplete="on">
+
+                            <div>
+
+                                <label for="regName"
+                                    class="mb-2 block text-sm font-semibold text-slate-700">
+                                    Full Name
+                                </label>
+
+                                <input id="regName"
+                                    name="name"
+                                    type="text"
+                                    required
+                                    maxlength="100"
+                                    autocomplete="name"
+                                    placeholder="Enter your full name"
+                                    class="form-input">
+
+                            </div>
+
+
+                            <div>
+
+                                <label for="regEmail"
+                                    class="mb-2 block text-sm font-semibold text-slate-700">
+                                    Email Address
+                                </label>
+
+                                <input id="regEmail"
+                                    name="email"
+                                    type="email"
+                                    required
+                                    maxlength="150"
+                                    autocomplete="email"
+                                    placeholder="student@campus.edu"
+                                    class="form-input">
+
+                            </div>
+
+
+                            <div>
+
+                                <label for="regPassword"
+                                    class="mb-2 block text-sm font-semibold text-slate-700">
+                                    Password
+                                </label>
+
+                                <input id="regPassword"
+                                    name="password"
+                                    type="password"
+                                    required
+                                    minlength="8"
+                                    maxlength="72"
+                                    autocomplete="new-password"
+                                    placeholder="Minimum 8 characters"
+                                    class="form-input">
+
+                                <p class="mt-1 text-xs text-slate-400">
+                                    Use at least 8 characters.
+                                </p>
+
+                            </div>
+
+
+                            <div>
+
+                                <label for="regBranch"
+                                    class="mb-2 block text-sm font-semibold text-slate-700">
+                                    Academic Branch
+                                </label>
+
+                                <input id="regBranch"
+                                    name="branch"
+                                    type="text"
+                                    required
+                                    maxlength="100"
+                                    placeholder="e.g. Computer Science"
+                                    class="form-input">
+
+                            </div>
+
+
+                            <div>
+
+                                <label for="regCgpa"
+                                    class="mb-2 block text-sm font-semibold text-slate-700">
+                                    Current CGPA
+                                </label>
+
+                                <input id="regCgpa"
+                                    name="cgpa"
+                                    type="number"
+                                    inputmode="decimal"
+                                    required
+                                    min="0"
+                                    max="10"
+                                    step="0.01"
+                                    placeholder="e.g. 8.25"
+                                    class="form-input">
+
+                                <p class="mt-1 text-xs text-slate-400">
+                                    Enter a value between 0 and 10.
+                                </p>
+
+                            </div>
+
+
+                            <button id="registerSubmitBtn"
+                                type="submit"
+                                class="primary-btn w-full">
+                                Create Student Account
+                            </button>
+
+
+                            <p class="pt-2 text-center text-sm text-slate-500">
+                                Already registered?
+
+                                <button id="showLogin"
+                                    type="button"
+                                    class="font-semibold text-indigo-600 hover:text-indigo-800">
+                                    Sign in
+                                </button>
+                            </p>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ======================================
+                 STUDENT DASHBOARD
+            ======================================= -->
+
+            <section id="studentView"
+                class="hidden mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+
+
+                <!-- STUDENT WELCOME -->
+
+                <section class="flex flex-wrap items-center justify-between gap-4">
+
+                    <div>
+
+                        <p class="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+                            Student Portal
+                        </p>
+
+                        <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+                            Student Dashboard
+                        </h1>
+
+                        <p class="mt-2 text-sm text-slate-500">
+                            Explore opportunities and keep track of your applications.
+                        </p>
+
+                    </div>
+
+                    <div class="rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3">
+
+                        <p class="text-xs font-medium uppercase tracking-wide text-indigo-600">
+                            Your Role
+                        </p>
+
+                        <p class="mt-1 font-bold text-indigo-800">
+                            Student
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ACADEMIC PROFILE -->
+
+                <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+
+                    <div class="mb-5">
+
+                        <h2 class="text-lg font-bold text-slate-900">
+                            My Academic Profile
+                        </h2>
+
+                        <p class="mt-1 text-sm text-slate-500">
+                            Keep your academic information updated for accurate eligibility checks.
+                        </p>
+
+                    </div>
+
+
+                    <form id="profileForm"
+                        class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+                        <div>
+
+                            <label for="profName"
+                                class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                Full Name
+                            </label>
+
+                            <input id="profName"
+                                type="text"
+                                readonly
+                                class="form-input readonly-input">
+
+                        </div>
+
+
+                        <div>
+
+                            <label for="profEmail"
+                                class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                Email Address
+                            </label>
+
+                            <input id="profEmail"
+                                type="email"
+                                readonly
+                                class="form-input readonly-input">
+
+                        </div>
+
+
+                        <div>
+
+                            <label for="profBranch"
+                                class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                Branch
+                            </label>
+
+                            <input id="profBranch"
+                                name="branch"
+                                type="text"
+                                required
+                                maxlength="100"
+                                placeholder="Your branch"
+                                class="form-input">
+
+                        </div>
+
+
+                        <div>
+
+                            <label for="profCgpa"
+                                class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                CGPA
+                            </label>
+
+                            <input id="profCgpa"
+                                name="cgpa"
+                                type="number"
+                                inputmode="decimal"
+                                required
+                                min="0"
+                                max="10"
+                                step="0.01"
+                                placeholder="Your CGPA"
+                                class="form-input">
+
+                        </div>
+
+
+                        <div class="sm:col-span-2 lg:col-span-4">
+
+                            <button id="profileSubmitBtn"
+                                type="submit"
+                                class="primary-btn">
+                                Update Academic Profile
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+                <!-- PLACEMENT OPPORTUNITIES -->
+
+                <section>
+
+                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+
+                        <div>
+
+                            <h2 class="text-xl font-bold text-slate-900">
+                                Placement Opportunities
+                            </h2>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                Explore available company drives and check your eligibility.
+                            </p>
+
+                        </div>
+
+                        <span id="studentDriveCount"
+                            class="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+                            0 Drives
+                        </span>
+
+                    </div>
+
+
+                    <div id="studentDrivesList"
+                        class="grid gap-5 md:grid-cols-2 xl:grid-cols-3"
+                        aria-live="polite"
+                        aria-busy="false">
+
+                        <div class="empty-state md:col-span-2 xl:col-span-3">
+                            Placement opportunities will appear here.
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- STUDENT APPLICATIONS -->
+
+                <section>
+
+                    <div class="mb-5">
+
+                        <h2 class="text-xl font-bold text-slate-900">
+                            My Applications
+                        </h2>
+
+                        <p class="mt-1 text-sm text-slate-500">
+                            Monitor the status of your submitted placement applications.
+                        </p>
+
+                    </div>
+
+
+                    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+                        <div class="overflow-x-auto">
+
+                            <table class="w-full min-w-[650px] text-left text-sm">
+
+                                <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
+
+                                    <tr>
+                                        <th scope="col" class="px-5 py-4">Company</th>
+                                        <th scope="col" class="px-5 py-4">Role</th>
+                                        <th scope="col" class="px-5 py-4">Applied On</th>
+                                        <th scope="col" class="px-5 py-4">Status</th>
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody id="studentAppsTable"
+                                    class="divide-y divide-slate-100">
+
+                                    <tr>
+                                        <td colspan="4"
+                                            class="px-5 py-8 text-center text-slate-400">
+                                            Your applications will appear here.
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- ======================================
+                 COORDINATOR DASHBOARD
+            ======================================= -->
+
+            <section id="coordinatorView"
+                class="hidden mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+
+
+                <!-- COORDINATOR WELCOME -->
+
+                <section class="flex flex-wrap items-center justify-between gap-4">
+
+                    <div>
+
+                        <p class="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+                            Administration
+                        </p>
+
+                        <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+                            Coordinator Dashboard
+                        </h1>
+
+                        <p class="mt-2 text-sm text-slate-500">
+                            Manage placement drives and monitor student applications.
+                        </p>
+
+                    </div>
+
+                    <div class="rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3">
+
+                        <p class="text-xs font-medium uppercase tracking-wide text-indigo-600">
+                            Your Role
+                        </p>
+
+                        <p class="mt-1 font-bold text-indigo-800">
+                            Coordinator
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- DASHBOARD STATISTICS -->
+
+                <section>
+
+                    <div class="mb-4">
+
+                        <h2 class="text-lg font-bold text-slate-900">
+                            Placement Overview
+                        </h2>
+
+                        <p class="mt-1 text-sm text-slate-500">
+                            Current placement activity across the portal.
+                        </p>
+
+                    </div>
+
+
+                    <div id="coordStats"
+                        class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
+                        aria-live="polite"
+                        aria-busy="false">
+
+                        <div class="empty-state col-span-2 sm:col-span-3 lg:col-span-5">
+                            Dashboard statistics will appear here.
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- CREATE PLACEMENT DRIVE -->
+
+                <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+
+                    <div class="mb-6">
+
+                        <h2 class="text-lg font-bold text-slate-900">
+                            Create Placement Drive
+                        </h2>
+
+                        <p class="mt-1 text-sm text-slate-500">
+                            Publish a new opportunity for eligible students.
+                        </p>
+
+                    </div>
+
+
+                    <form id="createDriveForm"
+                        class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+
+                        <div>
+
+                            <label for="dCompany"
+                                class="mb-2 block text-sm font-semibold text-slate-700">
+                                Company Name
+                            </label>
+
+                            <input id="dCompany"
+                                name="companyName"
+                                type="text"
+                                required
+                                maxlength="150"
+                                placeholder="e.g. Google"
+                                class="form-input">
+
+                        </div>
+
+
+                        <div>
+
+                            <label for="dRole"
+                                class="mb-2 block text-sm font-semibold text-slate-700">
+                                Job Role
+                            </label>
+
+                            <input id="dRole"
+                                name="roleTitle"
+                                type="text"
+                                required
+                                maxlength="150"
+                                placeholder="e.g. Software Engineer"
+                                class="form-input">
+
+                        </div>
+
+
+                        <div>
+
+                            <label for="dPackage"
+                                class="mb-2 block text-sm font-semibold text-slate-700">
+                                Package (LPA)
+                            </label>
+
+                            <input id="dPackage"
+                                name="packageLpa"
+                                type="number"
+                                required
+                                min="0"
+                                step="0.01"
+                                placeholder="e.g. 8.5"
+                                class="form-input">
+
+                        </div>
+
+
+                        <div>
+
+                            <label for="dCgpa"
+                                class="mb-2 block text-sm font-semibold text-slate-700">
+                                Minimum CGPA
+                            </label>
+
+                            <input id="dCgpa"
+                                name="minCgpa"
+                                type="number"
+                                inputmode="decimal"
+                                required
+                                min="0"
+                                max="10"
+                                step="0.01"
+                                placeholder="e.g. 7.0"
+                                class="form-input">
+
+                        </div>
+
+
+                        <div>
+
+                            <label for="dDeadline"
+                                class="mb-2 block text-sm font-semibold text-slate-700">
+                                Application Deadline
+                            </label>
+
+                            <input id="dDeadline"
+                                name="deadline"
+                                type="date"
+                                required
+                                class="form-input">
+
+                        </div>
+
+
+                        <div>
+
+                            <label for="dDesc"
+                                class="mb-2 block text-sm font-semibold text-slate-700">
+                                Description
+                            </label>
+
+                            <textarea id="dDesc"
+                                name="description"
+                                maxlength="2000"
+                                rows="3"
+                                placeholder="Describe the role, required skills, responsibilities, etc."
+                                class="form-input resize-y"></textarea>
+
+                        </div>
+
+
+                        <div class="sm:col-span-2 lg:col-span-3">
+
+                            <button id="createDriveSubmitBtn"
+                                type="submit"
+                                class="primary-btn">
+                                Publish Placement Drive
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+                <!-- MANAGE PLACEMENT DRIVES -->
+
+                <section>
+
+                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+
+                        <div>
+
+                            <h2 class="text-xl font-bold text-slate-900">
+                                Manage Placement Drives
+                            </h2>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                Review posted drives and manage their applicants.
+                            </p>
+
+                        </div>
+
+                        <span id="coordinatorDriveCount"
+                            class="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+                            0 Drives
+                        </span>
+
+                    </div>
+
+
+                    <div id="coordDrivesList"
+                        class="space-y-4"
+                        aria-live="polite"
+                        aria-busy="false">
+
+                        <div class="empty-state">
+                            Created placement drives will appear here.
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- APPLICANTS SECTION -->
+
+                <section id="applicantsSection"
+                    class="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5 sm:p-6">
+
+                        <div>
+
+                            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+                                Drive Management
+                            </p>
+
+                            <h2 id="applicantsTitle"
+                                class="mt-1 text-lg font-bold text-slate-900">
+                                Applicants
+                            </h2>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                Review student applications and update their status.
+                            </p>
+
+                        </div>
+
+
+                        <button id="closeApplicantsBtn"
+                            type="button"
+                            class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100">
+                            Close
+                        </button>
+
+                    </div>
+
+
+                    <div class="overflow-x-auto">
+
+                        <table class="w-full min-w-[750px] text-left text-sm">
+
+                            <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
+
+                                <tr>
+                                    <th scope="col" class="px-5 py-4">Student</th>
+                                    <th scope="col" class="px-5 py-4">Branch</th>
+                                    <th scope="col" class="px-5 py-4">CGPA</th>
+                                    <th scope="col" class="px-5 py-4">Status</th>
+                                    <th scope="col" class="px-5 py-4">Actions</th>
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody id="applicantsTable"
+                                class="divide-y divide-slate-100">
+
+                                <tr>
+                                    <td colspan="5"
+                                        class="px-5 py-8 text-center text-slate-400">
+                                        Applicant information will appear here.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+        </main>
+
+
+        <!-- ==========================================
+             FOOTER
+        =========================================== -->
+
+        <footer class="mt-auto border-t border-slate-200 bg-white">
+
+            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-5">
+
+                <p class="text-sm font-bold text-indigo-700">
+                    CampusConnect<span class="text-slate-400">.</span>
+                </p>
+
+                <p class="text-xs text-slate-400">
+                    Campus Placement Management System
+                </p>
+
+            </div>
+
+        </footer>
+
+    </div>
+
+
+    <!-- ==========================================
+         JAVASCRIPT MODULES
+         Load in dependency order.
+    =========================================== -->
+
+    <script src="/js/app.js" defer></script>
+    <script src="/js/auth.js" defer></script>
+    <script src="/js/student.js" defer></script>
+    <script src="/js/coordinator.js" defer></script>
+
+</body>
+</html>
