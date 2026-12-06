@@ -45,6 +45,12 @@ public class Application {
     @Column(nullable = false)
     private LocalDateTime appliedAt;
 
+    @Column
+    private Integer coordinatorRating;
+
+    @Column(length = 1000)
+    private String coordinatorNotes;
+
     @PrePersist
     protected void onCreate() {
         if (appliedAt == null) {
@@ -67,7 +73,11 @@ public class Application {
     public void setStatus(ApplicationStatus status) { this.status = status; }
 
     public LocalDateTime getAppliedAt() { return appliedAt; }
-    public void setAppliedAt(LocalDateTime appliedAt) {
-        this.appliedAt = appliedAt;
-    }
+    public void setAppliedAt(LocalDateTime appliedAt) { this.appliedAt = appliedAt; }
+
+    public Integer getCoordinatorRating() { return coordinatorRating; }
+    public void setCoordinatorRating(Integer coordinatorRating) { this.coordinatorRating = coordinatorRating; }
+
+    public String getCoordinatorNotes() { return coordinatorNotes; }
+    public void setCoordinatorNotes(String coordinatorNotes) { this.coordinatorNotes = coordinatorNotes; }
 }

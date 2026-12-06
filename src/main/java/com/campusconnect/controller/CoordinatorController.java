@@ -1,4 +1,3 @@
-
 package com.campusconnect.controller;
 
 import java.time.LocalDate;
@@ -27,6 +26,8 @@ import com.campusconnect.service.PlacementService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -41,7 +42,6 @@ public class CoordinatorController {
         this.placementService = placementService;
     }
 
-    // Request DTO for creating a placement drive
     public record DriveRequest(
             @NotBlank @Size(max = 150) String companyName,
             @NotBlank @Size(max = 150) String roleTitle,
@@ -51,12 +51,15 @@ public class CoordinatorController {
             @Size(max = 2000) String description
     ) {}
 
-    // Request DTO for updating an application status
     public record StatusUpdateRequest(
             @NotNull ApplicationStatus status
     ) {}
 
-    // Safe response DTO for placement drives
+    public record EvaluationUpdateRequest(
+            @Min(0) @Max(5) Integer rating,
+            @Size(max = 1000) String notes
+    ) {}
+
     public record DriveResponse(
             Long id,
             String companyName,
@@ -67,7 +70,6 @@ public class CoordinatorController {
             String description
     ) {}
 
-    // Safe response DTO for applicants
     public record ApplicantResponse(
             Long applicationId,
             Long studentId,
@@ -76,31 +78,31 @@ public class CoordinatorController {
             String branch,
             Double cgpa,
             String status,
-            LocalDateTime appliedAt
+            LocalDateTime appliedAt,
+            Integer rating,
+            String notes
     ) {}
 
-    // Get coordinator dashboard statistics
     @GetMapping("/dashboard")
     public ResponseEntity<Map<String, Object>> getDashboard() {
-        return ResponseEntity.ok(
-                placementService.getDashboardStats()
-        );
+        return ResponseEntity.ok(placementService.getDashboardStats());
     }
 
-    // Get all placement drives
+    @GetMapping("/overview")
+    public ResponseEntity<Map<String, Object>> getOverview() {
+        return ResponseEntity.ok(placementService.getCoordinatorOverview());
+    }
+
     @GetMapping("/drives")
     @Transactional(readOnly = true)
     public ResponseEntity<List<DriveResponse>> getDrives() {
-
         List<DriveResponse> drives = placementService.getAllDrives()
                 .stream()
                 .map(this::toDriveResponse)
                 .toList();
-
         return ResponseEntity.ok(drives);
     }
 
-    // Create a new placement drive
     @PostMapping("/drives")
     public ResponseEntity<DriveResponse> createDrive(
             @Valid @RequestBody DriveRequest request) {
@@ -113,38 +115,30 @@ public class CoordinatorController {
         }
 
         Drive drive = new Drive();
-
         drive.setCompanyName(request.companyName().trim());
         drive.setRoleTitle(request.roleTitle().trim());
         drive.setPackageLpa(request.packageLpa());
         drive.setMinCgpa(request.minCgpa());
         drive.setDeadline(request.deadline());
-
         drive.setDescription(
-                request.description() == null
-                        ? ""
-                        : request.description().trim()
+                request.description() == null ? "" : request.description().trim()
         );
 
         Drive savedDrive = placementService.createDrive(drive);
-
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(toDriveResponse(savedDrive));
     }
 
-    // Delete a placement drive
     @DeleteMapping("/drives/{driveId}")
     public ResponseEntity<Map<String, String>> deleteDrive(
             @PathVariable Long driveId) {
 
         placementService.deleteDrive(driveId);
-
         return ResponseEntity.ok(
                 Map.of("message", "Placement drive deleted successfully")
         );
     }
 
-    // Get all applicants for a particular drive
     @GetMapping("/drives/{driveId}/applicants")
     @Transactional(readOnly = true)
     public ResponseEntity<List<ApplicantResponse>> getApplicants(
@@ -161,14 +155,15 @@ public class CoordinatorController {
                                 application.getStudent().getBranch(),
                                 application.getStudent().getCgpa(),
                                 application.getStatus().name(),
-                                application.getAppliedAt()
+                                application.getAppliedAt(),
+                                application.getCoordinatorRating(),
+                                application.getCoordinatorNotes()
                         ))
                         .toList();
 
         return ResponseEntity.ok(applicants);
     }
 
-    // Update an applicant's status
     @PatchMapping("/applications/{applicationId}/status")
     public ResponseEntity<Map<String, String>> updateApplicationStatus(
             @PathVariable Long applicationId,
@@ -188,7 +183,24 @@ public class CoordinatorController {
         );
     }
 
-    // Convert Drive entity into a safe response DTO
+    @PatchMapping("/applications/{applicationId}/evaluation")
+    public ResponseEntity<Map<String, Object>> updateApplicationEvaluation(
+            @PathVariable Long applicationId,
+            @Valid @RequestBody EvaluationUpdateRequest request) {
+
+        Application updated = placementService.updateApplicationEvaluation(
+                applicationId,
+                request.rating(),
+                request.notes()
+        );
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Evaluation saved successfully",
+                "rating", updated.getCoordinatorRating() == null ? 0 : updated.getCoordinatorRating(),
+                "notes", updated.getCoordinatorNotes() == null ? "" : updated.getCoordinatorNotes()
+        ));
+    }
+
     private DriveResponse toDriveResponse(Drive drive) {
         return new DriveResponse(
                 drive.getId(),

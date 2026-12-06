@@ -1,281 +1,92 @@
-
 "use strict";
 
 /*
- * CampusConnect
- * Authentication module.
- *
- * Responsibilities:
- * - Login
- * - Student registration
- * - Authentication form switching
- * - CSRF refresh after authentication
+ * CampusConnect v5 — Authentication Module
+ * Login, Student Registration, segmented tab switching, and post-auth CSRF rotation.
  */
 
-
-// ==========================================
-// AUTHENTICATION MODULE
-// ==========================================
-
 (() => {
-
     const app = window.CampusConnect;
+    const $ = id => document.getElementById(id);
 
-
-    // ==========================================
-    // DOM ELEMENTS
-    // ==========================================
-
-    const loginForm = document.getElementById("loginForm");
-    const registerForm = document.getElementById("registerForm");
-
-    const tabLogin = document.getElementById("tabLogin");
-    const tabRegister = document.getElementById("tabRegister");
-
-    const showRegisterButton = document.getElementById("showRegister");
-    const showLoginButton = document.getElementById("showLogin");
-
-    const authHeading = document.getElementById("authHeading");
-    const authSubheading = document.getElementById("authSubheading");
-
-    const loginSubmitButton = document.getElementById("loginSubmitBtn");
-    const registerSubmitButton = document.getElementById("registerSubmitBtn");
-
-
-    // ==========================================
-    // SWITCH AUTHENTICATION FORM
-    // ==========================================
+    const loginForm = $("loginForm");
+    const registerForm = $("registerForm");
+    const tabLogin = $("tabLogin");
+    const tabRegister = $("tabRegister");
 
     function switchAuthMode(mode) {
-
         const isLogin = mode === "login";
-
-
-        // Toggle forms.
         loginForm.classList.toggle("hidden", !isLogin);
         registerForm.classList.toggle("hidden", isLogin);
 
+        $("authHeading").textContent = isLogin ? "Welcome back" : "Create your account";
+        $("authSubheading").textContent = isLogin
+            ? "Sign in to access your CampusConnect workspace."
+            : "Register as a student to explore drives and track shortlists.";
 
-        // Update headings.
-        authHeading.textContent = isLogin
-            ? "Welcome back"
-            : "Create your account";
-
-        authSubheading.textContent = isLogin
-            ? "Sign in to access your CampusConnect account."
-            : "Register as a student to explore placement opportunities.";
-
-
-        // Update tab styling.
         tabLogin.classList.toggle("active-tab", isLogin);
         tabRegister.classList.toggle("active-tab", !isLogin);
-
-
-        // Update accessibility state.
         tabLogin.setAttribute("aria-pressed", String(isLogin));
         tabRegister.setAttribute("aria-pressed", String(!isLogin));
     }
 
-
-    // ==========================================
-    // COMPLETE AUTHENTICATION
-    // ==========================================
-
-    async function completeAuthentication(user) {
-
-        /*
-         * Spring Security can clear the previous CSRF token
-         * after successful authentication.
-         *
-         * Fetch a fresh token before future POST/PUT/PATCH/DELETE
-         * operations.
-         */
-
-        try {
-
-            await app.refreshCsrfToken();
-
-        } catch (error) {
-
-            // Authentication has already succeeded.
-            // Future unsafe requests will retry through ensureCsrfToken().
-            console.error("Post-authentication CSRF refresh failed:", error);
-        }
-
-
-        // Clear authentication forms.
+    async function completeAuth(user, eventLabel) {
+        try { await app.refreshCsrfToken(); } catch (err) { console.error("Post-auth CSRF refresh failed:", err); }
         loginForm.reset();
         registerForm.reset();
-
-
-        // Switch to the correct role-based dashboard.
+        const bar = $("pwMeter");
+        if (bar) bar.style.width = "0%";
         await app.showDashboard(user);
-
-
-        app.showToast(
-            `Welcome, ${user.name || "User"}!`,
-            "success"
-        );
+        app.showToast(`Welcome, ${user.name || "User"}!`, "success");
+        app.pushNotification(eventLabel, `Signed in as ${user.email}`);
     }
 
+    loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = $("loginEmail").value.trim().toLowerCase();
+        const password = $("loginPassword").value;
+        if (!email || !password) return app.showToast("Please enter both email and password.", "error");
 
-    // ==========================================
-    // LOGIN
-    // ==========================================
-
-    async function handleLogin(event) {
-
-        event.preventDefault();
-
-
-        const email = document.getElementById("loginEmail")
-            .value.trim().toLowerCase();
-
-        const password = document.getElementById("loginPassword")
-            .value;
-
-
-        const payload = {
-            email,
-            password
-        };
-
-
-        app.setButtonLoading(
-            loginSubmitButton,
-            true,
-            "Signing in..."
-        );
-
-
+        const btn = $("loginSubmitBtn");
+        app.setButtonLoading(btn, true, "Signing in…");
         try {
-
-            const user = await app.apiRequest("/api/auth/login", {
-                method: "POST",
-                body: payload
-            });
-
-
-            await completeAuthentication(user);
-
-        } catch (error) {
-
-            console.error("Login error:", error);
-
-            app.showToast(
-                error.message || "Unable to sign in. Please try again.",
-                "error"
-            );
-
+            const user = await app.apiRequest("/api/auth/login", { method: "POST", body: { email, password } });
+            await completeAuth(user, "Signed in");
+        } catch (err) {
+            app.showToast(err.message || "Invalid email or password.", "error");
         } finally {
-
-            app.setButtonLoading(loginSubmitButton, false);
+            app.setButtonLoading(btn, false);
         }
-    }
+    });
 
+    registerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = $("regName").value.trim();
+        const email = $("regEmail").value.trim().toLowerCase();
+        const password = $("regPassword").value;
+        const branch = $("regBranch").value.trim();
+        const cgpa = Number($("regCgpa").value);
 
-    // ==========================================
-    // STUDENT REGISTRATION
-    // ==========================================
+        if (!name || !email || !branch || Number.isNaN(cgpa)) return app.showToast("Please fill in all required fields.", "error");
+        if (password.length < 8) return app.showToast("Password must be at least 8 characters.", "error");
+        if (cgpa < 0 || cgpa > 10) return app.showToast("CGPA must be between 0.00 and 10.00.", "error");
 
-    async function handleRegistration(event) {
-
-        event.preventDefault();
-
-
-        const name = document.getElementById("regName")
-            .value.trim();
-
-        const email = document.getElementById("regEmail")
-            .value.trim().toLowerCase();
-
-        const password = document.getElementById("regPassword")
-            .value;
-
-        const branch = document.getElementById("regBranch")
-            .value.trim();
-
-        const cgpa = Number(
-            document.getElementById("regCgpa").value
-        );
-
-
-        const payload = {
-            name,
-            email,
-            password,
-            branch,
-            cgpa
-        };
-
-
-        app.setButtonLoading(
-            registerSubmitButton,
-            true,
-            "Creating account..."
-        );
-
-
+        const btn = $("registerSubmitBtn");
+        app.setButtonLoading(btn, true, "Creating account…");
         try {
-
-            const user = await app.apiRequest("/api/auth/register", {
-                method: "POST",
-                body: payload
-            });
-
-
-            await completeAuthentication(user);
-
-        } catch (error) {
-
-            console.error("Registration error:", error);
-
-            app.showToast(
-                error.message || "Unable to create your account.",
-                "error"
-            );
-
+            const user = await app.apiRequest("/api/auth/register", { method: "POST", body: { name, email, password, branch, cgpa } });
+            await completeAuth(user, "Account created");
+        } catch (err) {
+            app.showToast(err.message || "Unable to create your account.", "error");
         } finally {
-
-            app.setButtonLoading(registerSubmitButton, false);
+            app.setButtonLoading(btn, false);
         }
-    }
-
-
-    // ==========================================
-    // EVENT LISTENERS
-    // ==========================================
-
-    loginForm.addEventListener("submit", handleLogin);
-
-    registerForm.addEventListener("submit", handleRegistration);
-
-
-    // Authentication tabs.
-    tabLogin.addEventListener("click", () => {
-        switchAuthMode("login");
     });
 
-    tabRegister.addEventListener("click", () => {
-        switchAuthMode("register");
-    });
-
-
-    // Links below the forms.
-    showRegisterButton.addEventListener("click", () => {
-        switchAuthMode("register");
-    });
-
-    showLoginButton.addEventListener("click", () => {
-        switchAuthMode("login");
-    });
-
-
-    // ==========================================
-    // INITIAL AUTHENTICATION STATE
-    // ==========================================
+    tabLogin.addEventListener("click", () => switchAuthMode("login"));
+    tabRegister.addEventListener("click", () => switchAuthMode("register"));
+    $("showRegister").addEventListener("click", () => switchAuthMode("register"));
+    $("showLogin").addEventListener("click", () => switchAuthMode("login"));
 
     switchAuthMode("login");
-
-
 })();

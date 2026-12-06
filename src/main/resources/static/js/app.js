@@ -1,704 +1,474 @@
-
 "use strict";
 
 /*
- * CampusConnect
- * Shared frontend utilities and application initialization.
- *
- * Responsibilities:
- * - API communication
- * - CSRF protection
- * - Session restoration
- * - Dashboard navigation
- * - Toast notifications
- * - Button loading states
- * - Logout
+ * CampusConnect v5 — Core Application Runtime
+ * Central API client, CSRF lifecycle, session restoration, user-scoped storage,
+ * Indian fresher CTC-to-In-Hand estimator, notification center, and view shell routing.
  */
 
 window.CampusConnect = (() => {
 
-    // ==========================================
-    // SHARED STATE
-    // ==========================================
-
     let currentUser = null;
-    let toastTimeout = null;
-
+    let notifications = [];
     const csrfEndpoint = "/api/auth/csrf";
 
+    const AVATAR_PALETTE = [
+        "#059669", "#0F766E", "#0284C7", "#334155",
+        "#B45309", "#15803D", "#0E7490", "#475569"
+    ];
 
-    // ==========================================
-    // CSRF TOKEN MANAGEMENT
-    // ==========================================
-
-    function getCsrfCookie() {
-
-        const cookies = document.cookie.split(";");
-
-        const csrfCookie = cookies.find(cookie =>
-            cookie.trim().startsWith("XSRF-TOKEN=")
-        );
-
-        if (!csrfCookie) {
-            return null;
+    function hashString(str) {
+        let h = 0;
+        const s = String(str || "C");
+        for (let i = 0; i < s.length; i++) {
+            h = ((h << 5) - h) + s.charCodeAt(i);
+            h |= 0;
         }
+        return Math.abs(h);
+    }
 
-        const cookieValue = csrfCookie.trim().substring(
-            "XSRF-TOKEN=".length
-        );
+    function avatarColor(name) {
+        return AVATAR_PALETTE[hashString(name) % AVATAR_PALETTE.length];
+    }
 
+    function initials(name) {
+        const parts = String(name || "U").trim().split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return (parts[0] || "U").slice(0, 2).toUpperCase();
+    }
+
+    // ==========================================
+    // INDIAN FRESHER CTC -> EST. MONTHLY IN-HAND
+    // ==========================================
+    function estimateCtcBreakdown(lpa) {
+        const annual = Math.max(0, Number(lpa) || 0) * 100000;
+        if (!annual) return { annual: 0, base: 0, variable: 0, pfMonthly: 0, taxMonthly: 0, monthlyInHand: 0 };
+        const baseRatio = lpa >= 15 ? 0.78 : lpa >= 10 ? 0.84 : 0.88;
+        const base = annual * baseRatio;
+        const variable = annual - base;
+        const pfAnnual = Math.min(base * 0.12, 43200);
+        // Simplified New Tax Regime approximation (standard deduction 75k)
+        const taxable = Math.max(0, base - 75000);
+        let tax = 0;
+        if (taxable > 1200000) {
+            const slabs = [
+                [400000, 800000, 0.05],
+                [800000, 1200000, 0.10],
+                [1200000, 1600000, 0.15],
+                [1600000, 2000000, 0.20],
+                [2000000, 2400000, 0.25],
+                [2400000, Infinity, 0.30]
+            ];
+            for (const [lo, hi, rate] of slabs) {
+                if (taxable > lo) tax += (Math.min(taxable, hi) - lo) * rate;
+            }
+            tax *= 1.04; // 4% cess
+        }
+        const monthlyInHand = Math.max(0, Math.round((base - pfAnnual - tax) / 12));
+        return {
+            annual: Math.round(annual),
+            base: Math.round(base),
+            variable: Math.round(variable),
+            pfMonthly: Math.round(pfAnnual / 12),
+            taxMonthly: Math.round(tax / 12),
+            monthlyInHand
+        };
+    }
+
+    function formatInr(amount) {
+        return `₹${Math.round(Number(amount) || 0).toLocaleString("en-IN")}`;
+    }
+
+    // ==========================================
+    // USER-SCOPED LOCAL STORAGE
+    // ==========================================
+    function storageKey(scope) {
+        const uid = currentUser?.id ? `u${currentUser.id}` : "anon";
+        return `cc_v5_${uid}_${scope}`;
+    }
+
+    function loadPref(scope, fallback) {
         try {
-            return decodeURIComponent(cookieValue);
+            const raw = localStorage.getItem(storageKey(scope));
+            return raw === null ? fallback : JSON.parse(raw);
         } catch {
-            return cookieValue;
+            return fallback;
         }
     }
 
+    function savePref(scope, value) {
+        try {
+            localStorage.setItem(storageKey(scope), JSON.stringify(value));
+        } catch { /* ignore quota */ }
+    }
+
+    // ==========================================
+    // CSRF & CENTRAL API CLIENT
+    // ==========================================
+    function getCsrfCookie() {
+        const found = document.cookie.split(";").find(c => c.trim().startsWith("XSRF-TOKEN="));
+        if (!found) return null;
+        const raw = found.trim().substring("XSRF-TOKEN=".length);
+        try { return decodeURIComponent(raw); } catch { return raw; }
+    }
 
     async function refreshCsrfToken() {
-
         const response = await fetch(csrfEndpoint, {
             method: "GET",
             credentials: "same-origin",
-            headers: {
-                "Accept": "application/json"
-            }
+            headers: { "Accept": "application/json" }
         });
-
-        if (!response.ok) {
-            throw new Error(
-                `Unable to initialize security token (${response.status}).`
-            );
-        }
-
+        if (!response.ok) throw new Error(`Unable to initialize security token (${response.status}).`);
         const token = getCsrfCookie();
-
-        if (!token) {
-            throw new Error(
-                "Security token was not received from the server."
-            );
-        }
-
+        if (!token) throw new Error("Security token was not received from the server.");
         return token;
     }
 
-
     async function ensureCsrfToken() {
-
-        const existingToken = getCsrfCookie();
-
-        if (existingToken) {
-            return existingToken;
-        }
-
-        return refreshCsrfToken();
+        return getCsrfCookie() || refreshCsrfToken();
     }
 
-
-    // ==========================================
-    // API ERROR HANDLING
-    // ==========================================
-
     async function extractErrorMessage(response) {
-
-        let responseData = null;
-
+        let data = null;
         try {
-            const responseText = await response.text();
-
-            if (responseText.trim()) {
-                try {
-                    responseData = JSON.parse(responseText);
-                } catch {
-                    // Ignore HTML or other non-JSON responses.
-                }
+            const text = await response.text();
+            if (text.trim()) {
+                try { data = JSON.parse(text); } catch { /* non-JSON */ }
             }
+        } catch { /* ignore */ }
 
-        } catch {
-            // Response body could not be read.
-        }
-
-
-        if (responseData && typeof responseData === "object") {
-
-            if (typeof responseData.detail === "string") {
-                return responseData.detail;
-            }
-
-            if (typeof responseData.message === "string") {
-                return responseData.message;
-            }
-
-            if (typeof responseData.title === "string") {
-                return responseData.title;
-            }
-
-            if (Array.isArray(responseData.errors) &&
-                responseData.errors.length > 0) {
-
-                return responseData.errors
-                    .map(error => {
-                        if (typeof error === "string") {
-                            return error;
-                        }
-
-                        return error.defaultMessage ||
-                            error.message ||
-                            "";
-                    })
-                    .filter(Boolean)
-                    .join(". ");
+        if (data && typeof data === "object") {
+            if (typeof data.detail === "string") return data.detail;
+            if (typeof data.message === "string") return data.message;
+            if (typeof data.title === "string") return data.title;
+            if (Array.isArray(data.errors) && data.errors.length > 0) {
+                return data.errors.map(e => (typeof e === "string" ? e : e.defaultMessage || e.message || "")).filter(Boolean).join(". ");
             }
         }
 
-
-        const statusMessages = {
-            400: "Invalid request. Please check your information.",
+        const fallback = {
+            400: "Invalid request. Please check the entered details.",
             401: "Your session has expired. Please sign in again.",
             403: "You do not have permission to perform this action.",
             404: "The requested resource was not found.",
             409: "This action conflicts with existing data.",
             500: "Something went wrong on the server."
         };
-
-        return statusMessages[response.status] ||
-            `Request failed (${response.status}).`;
+        return fallback[response.status] || `Request failed (${response.status}).`;
     }
 
-
-    // ==========================================
-    // CENTRAL API REQUEST FUNCTION
-    // ==========================================
-
     async function apiRequest(path, options = {}) {
-
         const method = (options.method || "GET").toUpperCase();
-
-        const requiresCsrf = [
-            "POST",
-            "PUT",
-            "PATCH",
-            "DELETE"
-        ].includes(method);
-
-
-        const headers = {
-            "Accept": "application/json",
-            ...(options.headers || {})
-        };
-
+        const requiresCsrf = ["POST", "PUT", "PATCH", "DELETE"].includes(method);
+        const headers = { "Accept": "application/json", ...(options.headers || {}) };
 
         let body = options.body;
-
-
-        // Automatically convert JavaScript objects to JSON.
-        if (body !== undefined &&
-            body !== null &&
-            typeof body !== "string" &&
-            !(body instanceof FormData)) {
-
+        if (body !== undefined && body !== null && typeof body !== "string" && !(body instanceof FormData)) {
             body = JSON.stringify(body);
             headers["Content-Type"] = "application/json";
         }
-
-
-        // Add CSRF token to unsafe HTTP requests.
         if (requiresCsrf) {
-
-            const csrfToken = await ensureCsrfToken();
-
-            headers["X-XSRF-TOKEN"] = csrfToken;
+            headers["X-XSRF-TOKEN"] = await ensureCsrfToken();
         }
 
-
-        const response = await fetch(path, {
-            ...options,
-            method,
-            headers,
-            body,
-            credentials: "same-origin"
-        });
-
-
+        const response = await fetch(path, { ...options, method, headers, body, credentials: "same-origin" });
         if (!response.ok) {
-
-            const errorMessage = await extractErrorMessage(response);
-
-            const error = new Error(errorMessage);
-
-            error.status = response.status;
-
-            throw error;
+            const err = new Error(await extractErrorMessage(response));
+            err.status = response.status;
+            throw err;
         }
-
-
-        // Handle endpoints that return no content.
-        if (response.status === 204) {
-            return null;
-        }
-
-
-        const responseText = await response.text();
-
-        if (!responseText.trim()) {
-            return null;
-        }
-
-
-        try {
-            return JSON.parse(responseText);
-        } catch {
-            return responseText;
-        }
+        if (response.status === 204) return null;
+        const text = await response.text();
+        if (!text.trim()) return null;
+        try { return JSON.parse(text); } catch { return text; }
     }
 
-
     // ==========================================
-    // TOAST NOTIFICATIONS
+    // TOASTS & ACTIVITY CENTER
     // ==========================================
-
     function showToast(message, type = "info") {
+        const container = document.getElementById("toastContainer");
+        if (!container) return;
+        const kind = ["success", "error", "warning", "info"].includes(type) ? type : "info";
 
-        const toast = document.getElementById("toast");
+        const item = document.createElement("div");
+        item.className = `toast-item toast-${kind}`;
+        item.setAttribute("role", kind === "error" ? "alert" : "status");
 
-        if (!toast) {
-            return;
-        }
+        const span = document.createElement("span");
+        span.textContent = message;
 
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "toast-close";
+        closeBtn.setAttribute("aria-label", "Dismiss");
+        closeBtn.textContent = "×";
+        closeBtn.addEventListener("click", () => item.remove());
 
-        if (toastTimeout) {
-            clearTimeout(toastTimeout);
-            toastTimeout = null;
-        }
-
-
-        const allowedTypes = [
-            "success",
-            "error",
-            "info"
-        ];
-
-        const toastType = allowedTypes.includes(type)
-            ? type
-            : "info";
-
-
-        toast.textContent = message;
-
-        toast.className =
-            "fixed right-4 top-20 z-50 max-w-sm rounded-lg px-5 py-3 text-sm font-medium shadow-xl";
-
-        toast.classList.add(`toast-${toastType}`);
-
-        toast.classList.remove("hidden");
-
-        toast.setAttribute(
-            "role",
-            toastType === "error" ? "alert" : "status"
-        );
-
-
-        toastTimeout = setTimeout(() => {
-
-            toast.classList.add("hidden");
-
-            toastTimeout = null;
-
-        }, 3500);
+        item.append(span, closeBtn);
+        container.appendChild(item);
+        setTimeout(() => { if (item.parentNode) item.remove(); }, 4200);
     }
 
+    function renderNotifications() {
+        const list = document.getElementById("notifList");
+        const dot = document.getElementById("notifDot");
+        if (!list || !dot) return;
 
-    // ==========================================
-    // BUTTON LOADING STATE
-    // ==========================================
-
-    function setButtonLoading(button, isLoading, loadingText = "Please wait...") {
-
-        if (!button) {
+        if (!notifications.length) {
+            dot.classList.add("hidden");
+            list.innerHTML = `<li class="notif-item"><span class="muted">All clear — no recent activity yet.</span></li>`;
             return;
         }
+        dot.textContent = String(notifications.length > 9 ? "9+" : notifications.length);
+        dot.classList.remove("hidden");
 
+        list.innerHTML = "";
+        notifications.slice(0, 15).forEach(n => {
+            const li = document.createElement("li");
+            li.className = "notif-item";
+            const strong = document.createElement("strong");
+            strong.textContent = n.title;
+            const detail = document.createElement("span");
+            detail.className = "muted";
+            detail.textContent = n.detail;
+            const t = document.createElement("time");
+            t.textContent = n.time;
+            li.append(strong, detail, t);
+            list.appendChild(li);
+        });
+    }
 
+    function pushNotification(title, detail) {
+        const time = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        notifications.unshift({ title, detail, time });
+        if (notifications.length > 25) notifications.pop();
+        renderNotifications();
+    }
+
+    function clearNotifications() {
+        notifications = [];
+        renderNotifications();
+    }
+
+    // ==========================================
+    // HELPERS
+    // ==========================================
+    function setButtonLoading(button, isLoading, loadingText = "Please wait…") {
+        if (!button) return;
         if (isLoading) {
-
-            if (!button.dataset.originalText) {
-                button.dataset.originalText = button.textContent.trim();
-            }
-
+            if (!button.dataset.originalHtml) button.dataset.originalHtml = button.innerHTML;
             button.disabled = true;
             button.textContent = loadingText;
-
         } else {
-
             button.disabled = false;
-
-            if (button.dataset.originalText) {
-                button.textContent = button.dataset.originalText;
-                delete button.dataset.originalText;
+            if (button.dataset.originalHtml) {
+                button.innerHTML = button.dataset.originalHtml;
+                delete button.dataset.originalHtml;
             }
         }
     }
-
-
-    // ==========================================
-    // DATE FORMATTING
-    // ==========================================
 
     function formatDate(dateValue) {
-
-        if (!dateValue) {
-            return "N/A";
-        }
-
-        const date = new Date(`${dateValue}T00:00:00`);
-
-        if (Number.isNaN(date.getTime())) {
-            return "N/A";
-        }
-
-        return date.toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-        });
+        if (!dateValue) return "N/A";
+        const d = new Date(`${dateValue}T00:00:00`);
+        if (Number.isNaN(d.getTime())) return "N/A";
+        return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
     }
-
 
     function formatDateTime(dateValue) {
-
-        if (!dateValue) {
-            return "N/A";
-        }
-
-        const date = new Date(dateValue);
-
-        if (Number.isNaN(date.getTime())) {
-            return "N/A";
-        }
-
-        return date.toLocaleString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
+        if (!dateValue) return "N/A";
+        const d = new Date(dateValue);
+        if (Number.isNaN(d.getTime())) return "N/A";
+        return d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
     }
 
 
-    // ==========================================
-    // VIEW MANAGEMENT
-    // ==========================================
+    function esc(s) {
+        return String(s ?? "").replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+    }
 
-    function hideAllViews() {
-
-        document.getElementById("authView")
-            ?.classList.add("hidden");
-
-        document.getElementById("studentView")
-            ?.classList.add("hidden");
-
-        document.getElementById("coordinatorView")
-            ?.classList.add("hidden");
+    function countUp(el, to, suffix = "") {
+        if (!el) return;
+        const end = Number(to) || 0;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || end === 0) {
+            el.textContent = `${end}${suffix}`;
+            return;
+        }
+        const t0 = performance.now();
+        const step = (now) => {
+            const p = Math.min((now - t0) / 620, 1);
+            el.textContent = `${Math.round(end * (1 - Math.pow(1 - p, 3)))}${suffix}`;
+            if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
     }
 
 
+    function debounce(fn, delay = 180) {
+        let timer = null;
+        return (...args) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => fn(...args), delay);
+        };
+    }
+
+    function sanitizeCsvCell(val) {
+        let s = String(val ?? "");
+        if (/^[=+\-@\t\r]/.test(s)) {
+            s = "'" + s;
+        }
+        return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    // ==========================================
+    // SHELL ROUTING
+    // ==========================================
     function showAuthView() {
-
         currentUser = null;
-
-        hideAllViews();
-
-        document.getElementById("authView")
-            ?.classList.remove("hidden");
-
-
-        const navUser = document.getElementById("navUser");
-
-        if (navUser) {
-
-            navUser.classList.add("hidden");
-
-            // Remove flex when the authenticated navbar is hidden.
-            navUser.classList.remove("flex");
-        }
+        document.getElementById("appShell")?.classList.add("hidden");
+        document.getElementById("studentView")?.classList.add("hidden");
+        document.getElementById("coordinatorView")?.classList.add("hidden");
+        document.getElementById("authShell")?.classList.remove("hidden");
+        document.getElementById("notifPopover")?.classList.add("hidden");
     }
-
 
     async function showDashboard(user) {
-
-        if (!user || !user.role) {
-
+        if (!user || !["STUDENT", "COORDINATOR"].includes(user.role)) {
             showAuthView();
-
             return;
         }
-
-
-        if (!["STUDENT", "COORDINATOR"].includes(user.role)) {
-
-            showAuthView();
-
-            showToast(
-                "Your account has an unsupported role.",
-                "error"
-            );
-
-            return;
-        }
-
 
         currentUser = user;
+        document.getElementById("authShell")?.classList.add("hidden");
+        document.getElementById("appShell")?.classList.remove("hidden");
+        document.getElementById("studentView")?.classList.toggle("hidden", user.role !== "STUDENT");
+        document.getElementById("coordinatorView")?.classList.toggle("hidden", user.role !== "COORDINATOR");
 
-        hideAllViews();
+        const navName = document.getElementById("navUserName");
+        const navRole = document.getElementById("navUserRoleBadge");
+        const navAvatar = document.getElementById("navAvatar");
+        if (navName) navName.textContent = user.name || "User";
+        if (navRole) navRole.textContent = user.role === "STUDENT" ? "Student" : "Coordinator";
+        if (navAvatar) navAvatar.textContent = initials(user.name);
 
+        renderNotifications();
 
-        // ======================================
-        // AUTHENTICATED NAVIGATION
-        // ======================================
-
-        const navUser = document.getElementById("navUser");
-
-        const navUserName = document.getElementById("navUserName");
-
-        const navUserRoleBadge = document.getElementById(
-            "navUserRoleBadge"
-        );
-
-
-        if (navUser) {
-
-            navUser.classList.remove("hidden");
-
-            // Important: hidden items must become flex containers.
-            navUser.classList.add("flex");
-        }
-
-
-        if (navUserName) {
-            navUserName.textContent = user.name || "User";
-        }
-
-
-        if (navUserRoleBadge) {
-
-            navUserRoleBadge.textContent =
-                user.role === "STUDENT"
-                    ? "Student"
-                    : "Coordinator";
-        }
-
-
-        // ======================================
-        // ROLE-BASED DASHBOARD
-        // ======================================
-
-        if (user.role === "STUDENT") {
-
-            document.getElementById("studentView")
-                ?.classList.remove("hidden");
-
-
-            if (typeof window.CampusConnect.loadStudentDashboard === "function") {
-
-                try {
-                    await window.CampusConnect.loadStudentDashboard(user);
-                } catch (error) {
-
-                    console.error("Student dashboard error:", error);
-
-                    showToast(
-                        error.message || "Unable to load student dashboard.",
-                        "error"
-                    );
-                }
-            }
-
-        } else if (user.role === "COORDINATOR") {
-
-            document.getElementById("coordinatorView")
-                ?.classList.remove("hidden");
-
-
-            if (typeof window.CampusConnect.loadCoordinatorDashboard === "function") {
-
-                try {
-                    await window.CampusConnect.loadCoordinatorDashboard(user);
-                } catch (error) {
-
-                    console.error("Coordinator dashboard error:", error);
-
-                    showToast(
-                        error.message || "Unable to load coordinator dashboard.",
-                        "error"
-                    );
-                }
-            }
+        if (user.role === "STUDENT" && typeof window.CampusConnect.loadStudentDashboard === "function") {
+            try { await window.CampusConnect.loadStudentDashboard(user); }
+            catch (err) { showToast(err.message || "Unable to load student workspace.", "error"); }
+        } else if (user.role === "COORDINATOR" && typeof window.CampusConnect.loadCoordinatorDashboard === "function") {
+            try { await window.CampusConnect.loadCoordinatorDashboard(user); }
+            catch (err) { showToast(err.message || "Unable to load coordinator workspace.", "error"); }
         }
     }
 
-
-    // ==========================================
-    // LOGOUT
-    // ==========================================
+    async function refreshActiveWorkspace() {
+        if (!currentUser) return;
+        const btn = document.getElementById("refreshDataBtn");
+        btn?.classList.add("spinning");
+        try {
+            if (currentUser.role === "STUDENT" && typeof window.CampusConnect.refreshStudentData === "function") {
+                await window.CampusConnect.refreshStudentData();
+            } else if (currentUser.role === "COORDINATOR" && typeof window.CampusConnect.refreshCoordinatorData === "function") {
+                await window.CampusConnect.refreshCoordinatorData();
+            }
+            showToast("Workspace synced with server.", "success");
+        } catch (err) {
+            showToast(err.message || "Unable to refresh data.", "error");
+        } finally {
+            setTimeout(() => btn?.classList.remove("spinning"), 450);
+        }
+    }
 
     async function logout() {
-
-        const logoutButton = document.getElementById("logoutBtn");
-
-        setButtonLoading(logoutButton, true, "Logging out...");
-
-
+        const btn = document.getElementById("logoutBtn");
+        setButtonLoading(btn, true, "Signing out…");
         try {
-
-            await apiRequest("/api/auth/logout", {
-                method: "POST"
-            });
-
-
+            await apiRequest("/api/auth/logout", { method: "POST" });
+            clearNotifications();
             showAuthView();
-
-            // Spring Security may clear the old CSRF token on logout.
             await refreshCsrfToken();
-
-
-            showToast(
-                "You have been logged out successfully.",
-                "success"
-            );
-
-        } catch (error) {
-
-            console.error("Logout error:", error);
-
-            if (error.status === 401) {
-
+            showToast("Signed out safely.", "success");
+        } catch (err) {
+            if (err.status === 401) {
                 showAuthView();
-
-                try {
-                    await refreshCsrfToken();
-                } catch {
-                    // A fresh token can be requested on the next operation.
-                }
-
-                showToast(
-                    "Your session has already expired.",
-                    "info"
-                );
-
+                try { await refreshCsrfToken(); } catch { /* ignore */ }
+                showToast("Your session had already expired.", "info");
             } else {
-
-                showToast(
-                    error.message || "Unable to log out. Please try again.",
-                    "error"
-                );
+                showToast(err.message || "Unable to sign out.", "error");
             }
-
         } finally {
-
-            setButtonLoading(logoutButton, false);
+            setButtonLoading(btn, false);
         }
     }
 
-
-    // ==========================================
-    // APPLICATION INITIALIZATION
-    // ==========================================
-
     async function initializeApplication() {
+        document.getElementById("logoutBtn")?.addEventListener("click", logout);
+        document.getElementById("refreshDataBtn")?.addEventListener("click", refreshActiveWorkspace);
 
-        const logoutButton = document.getElementById("logoutBtn");
+        const notifBtn = document.getElementById("notifBtn");
+        const notifPopover = document.getElementById("notifPopover");
+        notifBtn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const closed = notifPopover.classList.toggle("hidden");
+            notifBtn.setAttribute("aria-expanded", String(!closed));
+        });
+        document.getElementById("clearNotifsBtn")?.addEventListener("click", clearNotifications);
+        document.addEventListener("click", (e) => {
+            if (notifPopover && !notifPopover.classList.contains("hidden") && !e.target.closest("#notifWrap")) {
+                notifPopover.classList.add("hidden");
+                notifBtn?.setAttribute("aria-expanded", "false");
+            }
+        });
 
-        if (logoutButton) {
-            logoutButton.addEventListener("click", logout);
-        }
-
-
-        // Initially display the authentication screen.
         showAuthView();
 
-
-        // Initialize CSRF before any authenticated operations.
         try {
-
             await ensureCsrfToken();
-
-        } catch (error) {
-
-            console.error("CSRF initialization error:", error);
-
-            showToast(
-                "Unable to establish a secure connection. Please refresh the page.",
-                "error"
-            );
-
+        } catch {
+            showToast("Unable to establish a secure session. Please refresh.", "error");
             return;
         }
 
-
-        // Restore the existing session after a page refresh.
         try {
-
             const user = await apiRequest("/api/auth/me");
-
             await showDashboard(user);
-
-        } catch (error) {
-
-            if (error.status === 401) {
-
-                // No authenticated session exists.
-                showAuthView();
-
-            } else {
-
-                console.error("Session restoration error:", error);
-
-                showToast(
-                    error.message || "Unable to restore your session.",
-                    "error"
-                );
-            }
+        } catch (err) {
+            if (err.status === 401) showAuthView();
+            else showToast(err.message || "Unable to restore session.", "error");
         }
     }
 
-
-    // ==========================================
-    // PUBLIC FUNCTIONS
-    // Other JS files use these functions.
-    // ==========================================
-
     return {
-
         apiRequest,
-
         refreshCsrfToken,
         ensureCsrfToken,
-
         showToast,
+        pushNotification,
+        clearNotifications,
         setButtonLoading,
-
         formatDate,
         formatDateTime,
-
+        esc,
+        countUp,
+        debounce,
+        sanitizeCsvCell,
+        formatInr,
+        estimateCtcBreakdown,
+        avatarColor,
+        initials,
+        loadPref,
+        savePref,
         showAuthView,
         showDashboard,
-
         initializeApplication,
-
         getCurrentUser: () => currentUser
-
     };
-
 })();
 
-
-// ==========================================
-// START APPLICATION AFTER HTML IS LOADED
-// ==========================================
-
 document.addEventListener("DOMContentLoaded", () => {
-
     window.CampusConnect.initializeApplication();
-
 });

@@ -1,1012 +1,939 @@
-
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CampusConnect - A centralized campus placement management portal for students and placement coordinators.">
-    <meta name="theme-color" content="#4338ca">
-
-    <title>CampusConnect | Placement Portal</title>
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="/css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CampusConnect — Full-Stack Campus Placement Operating System for Students & Placement Coordinators.">
+<meta name="theme-color" content="#09090B">
+<title>CampusConnect — Campus Placement Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("cc_theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="/css/style.css?v=7.1">
 </head>
-
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
-
-    <!-- Skip Navigation -->
-    <a href="#main-content" class="skip-link">Skip to main content</a>
-
-    <div id="app" class="min-h-screen flex flex-col">
-
-        <!-- ==========================================
-             NAVIGATION BAR
-        =========================================== -->
-
-        <header class="sticky top-0 z-40 bg-indigo-700 text-white shadow-md">
-
-            <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4"
-                aria-label="Main navigation">
-
-                <a href="/" id="brand-link"
-                    class="text-2xl font-extrabold tracking-tight"
-                    aria-label="CampusConnect home">
-
-                    CampusConnect<span class="text-indigo-200">.</span>
-                </a>
-
-                <div id="navUser" class="hidden items-center gap-3 sm:gap-5">
-
-                    <div class="hidden text-right sm:block">
-                        <p id="navUserName" class="text-sm font-semibold"></p>
-                    </div>
-
-                    <span id="navUserRoleBadge"
-                        class="rounded-full bg-indigo-900 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
-                    </span>
-
-                    <button id="logoutBtn" type="button"
-                        class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700">
-                        Logout
-                    </button>
-
-                </div>
-
-            </nav>
-
-        </header>
-
-
-        <!-- ==========================================
-             GLOBAL TOAST NOTIFICATION
-        =========================================== -->
-
-        <div id="toast"
-            class="hidden fixed right-4 top-20 z-50 max-w-sm rounded-lg px-5 py-3 text-sm font-medium shadow-xl"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true">
-        </div>
-
-
-        <!-- ==========================================
-             MAIN CONTENT
-        =========================================== -->
-
-        <main id="main-content" class="flex-1">
-
-
-            <!-- ======================================
-                 AUTHENTICATION VIEW
-            ======================================= -->
-
-            <section id="authView"
-                class="mx-auto flex min-h-[calc(100vh-73px)] max-w-7xl items-center justify-center px-4 py-10">
-
-                <div class="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl lg:grid-cols-2">
-
-
-                    <!-- LEFT BRANDING PANEL -->
-
-                    <div class="hidden flex-col justify-between bg-gradient-to-br from-indigo-700 via-indigo-700 to-blue-800 p-10 text-white lg:flex">
-
-                        <div>
-
-                            <p class="mb-5 text-sm font-semibold uppercase tracking-[0.2em] text-indigo-200">
-                                Your Career Starts Here
-                            </p>
-
-                            <h1 class="text-4xl font-extrabold leading-tight tracking-tight">
-                                CampusConnect<span class="text-indigo-300">.</span>
-                            </h1>
-
-                            <p class="mt-6 max-w-md text-lg leading-relaxed text-indigo-100">
-                                Discover opportunities, connect with companies,
-                                and manage your campus placement journey from
-                                one centralized platform.
-                            </p>
-
-                            <div class="mt-10 space-y-5">
-
-                                <div class="flex items-center gap-4">
-                                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 font-bold">
-                                        01
-                                    </div>
-                                    <p class="text-sm text-indigo-100">
-                                        Explore placement opportunities
-                                    </p>
-                                </div>
-
-                                <div class="flex items-center gap-4">
-                                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 font-bold">
-                                        02
-                                    </div>
-                                    <p class="text-sm text-indigo-100">
-                                        Apply to eligible company drives
-                                    </p>
-                                </div>
-
-                                <div class="flex items-center gap-4">
-                                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 font-bold">
-                                        03
-                                    </div>
-                                    <p class="text-sm text-indigo-100">
-                                        Track your application progress
-                                    </p>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <p class="text-xs text-indigo-200">
-                            Campus Placement Management System
-                        </p>
-
-                    </div>
-
-
-                    <!-- RIGHT AUTHENTICATION PANEL -->
-
-                    <div class="p-6 sm:p-10">
-
-                        <div class="mb-7">
-
-                            <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-indigo-600">
-                                Placement Portal
-                            </p>
-
-                            <h2 id="authHeading"
-                                class="text-3xl font-bold tracking-tight text-slate-900">
-                                Welcome back
-                            </h2>
-
-                            <p id="authSubheading"
-                                class="mt-2 text-sm text-slate-500">
-                                Sign in to access your CampusConnect account.
-                            </p>
-
-                        </div>
-
-
-                        <!-- AUTHENTICATION SWITCH -->
-
-                        <div class="mb-7 grid grid-cols-2 border-b border-slate-200">
-
-                            <button id="tabLogin"
-                                type="button"
-                                aria-pressed="true"
-                                class="auth-tab active-tab">
-                                Sign In
-                            </button>
-
-                            <button id="tabRegister"
-                                type="button"
-                                aria-pressed="false"
-                                class="auth-tab">
-                                Student Register
-                            </button>
-
-                        </div>
-
-
-                        <!-- LOGIN FORM -->
-
-                        <form id="loginForm"
-                            class="space-y-5"
-                            autocomplete="on">
-
-                            <div>
-
-                                <label for="loginEmail"
-                                    class="mb-2 block text-sm font-semibold text-slate-700">
-                                    Email Address
-                                </label>
-
-                                <input id="loginEmail"
-                                    name="email"
-                                    type="email"
-                                    required
-                                    maxlength="150"
-                                    autocomplete="username"
-                                    placeholder="student@campus.edu"
-                                    class="form-input">
-
-                            </div>
-
-
-                            <div>
-
-                                <label for="loginPassword"
-                                    class="mb-2 block text-sm font-semibold text-slate-700">
-                                    Password
-                                </label>
-
-                                <input id="loginPassword"
-                                    name="password"
-                                    type="password"
-                                    required
-                                    maxlength="72"
-                                    autocomplete="current-password"
-                                    placeholder="Enter your password"
-                                    class="form-input">
-
-                            </div>
-
-
-                            <button id="loginSubmitBtn"
-                                type="submit"
-                                class="primary-btn w-full">
-                                Sign In
-                            </button>
-
-
-                            <p class="pt-3 text-center text-sm text-slate-500">
-                                Don't have an account?
-
-                                <button id="showRegister"
-                                    type="button"
-                                    class="font-semibold text-indigo-600 hover:text-indigo-800">
-                                    Create an account
-                                </button>
-                            </p>
-
-                        </form>
-
-
-                        <!-- REGISTRATION FORM -->
-
-                        <form id="registerForm"
-                            class="hidden space-y-4"
-                            autocomplete="on">
-
-                            <div>
-
-                                <label for="regName"
-                                    class="mb-2 block text-sm font-semibold text-slate-700">
-                                    Full Name
-                                </label>
-
-                                <input id="regName"
-                                    name="name"
-                                    type="text"
-                                    required
-                                    maxlength="100"
-                                    autocomplete="name"
-                                    placeholder="Enter your full name"
-                                    class="form-input">
-
-                            </div>
-
-
-                            <div>
-
-                                <label for="regEmail"
-                                    class="mb-2 block text-sm font-semibold text-slate-700">
-                                    Email Address
-                                </label>
-
-                                <input id="regEmail"
-                                    name="email"
-                                    type="email"
-                                    required
-                                    maxlength="150"
-                                    autocomplete="email"
-                                    placeholder="student@campus.edu"
-                                    class="form-input">
-
-                            </div>
-
-
-                            <div>
-
-                                <label for="regPassword"
-                                    class="mb-2 block text-sm font-semibold text-slate-700">
-                                    Password
-                                </label>
-
-                                <input id="regPassword"
-                                    name="password"
-                                    type="password"
-                                    required
-                                    minlength="8"
-                                    maxlength="72"
-                                    autocomplete="new-password"
-                                    placeholder="Minimum 8 characters"
-                                    class="form-input">
-
-                                <p class="mt-1 text-xs text-slate-400">
-                                    Use at least 8 characters.
-                                </p>
-
-                            </div>
-
-
-                            <div>
-
-                                <label for="regBranch"
-                                    class="mb-2 block text-sm font-semibold text-slate-700">
-                                    Academic Branch
-                                </label>
-
-                                <input id="regBranch"
-                                    name="branch"
-                                    type="text"
-                                    required
-                                    maxlength="100"
-                                    placeholder="e.g. Computer Science"
-                                    class="form-input">
-
-                            </div>
-
-
-                            <div>
-
-                                <label for="regCgpa"
-                                    class="mb-2 block text-sm font-semibold text-slate-700">
-                                    Current CGPA
-                                </label>
-
-                                <input id="regCgpa"
-                                    name="cgpa"
-                                    type="number"
-                                    inputmode="decimal"
-                                    required
-                                    min="0"
-                                    max="10"
-                                    step="0.01"
-                                    placeholder="e.g. 8.25"
-                                    class="form-input">
-
-                                <p class="mt-1 text-xs text-slate-400">
-                                    Enter a value between 0 and 10.
-                                </p>
-
-                            </div>
-
-
-                            <button id="registerSubmitBtn"
-                                type="submit"
-                                class="primary-btn w-full">
-                                Create Student Account
-                            </button>
-
-
-                            <p class="pt-2 text-center text-sm text-slate-500">
-                                Already registered?
-
-                                <button id="showLogin"
-                                    type="button"
-                                    class="font-semibold text-indigo-600 hover:text-indigo-800">
-                                    Sign in
-                                </button>
-                            </p>
-
-                        </form>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- ======================================
-                 STUDENT DASHBOARD
-            ======================================= -->
-
-            <section id="studentView"
-                class="hidden mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-
-
-                <!-- STUDENT WELCOME -->
-
-                <section class="flex flex-wrap items-center justify-between gap-4">
-
-                    <div>
-
-                        <p class="text-sm font-semibold uppercase tracking-wider text-indigo-600">
-                            Student Portal
-                        </p>
-
-                        <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-                            Student Dashboard
-                        </h1>
-
-                        <p class="mt-2 text-sm text-slate-500">
-                            Explore opportunities and keep track of your applications.
-                        </p>
-
-                    </div>
-
-                    <div class="rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3">
-
-                        <p class="text-xs font-medium uppercase tracking-wide text-indigo-600">
-                            Your Role
-                        </p>
-
-                        <p class="mt-1 font-bold text-indigo-800">
-                            Student
-                        </p>
-
-                    </div>
-
-                </section>
-
-
-                <!-- ACADEMIC PROFILE -->
-
-                <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-
-                    <div class="mb-5">
-
-                        <h2 class="text-lg font-bold text-slate-900">
-                            My Academic Profile
-                        </h2>
-
-                        <p class="mt-1 text-sm text-slate-500">
-                            Keep your academic information updated for accurate eligibility checks.
-                        </p>
-
-                    </div>
-
-
-                    <form id="profileForm"
-                        class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
-                        <div>
-
-                            <label for="profName"
-                                class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                Full Name
-                            </label>
-
-                            <input id="profName"
-                                type="text"
-                                readonly
-                                class="form-input readonly-input">
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="profEmail"
-                                class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                Email Address
-                            </label>
-
-                            <input id="profEmail"
-                                type="email"
-                                readonly
-                                class="form-input readonly-input">
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="profBranch"
-                                class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                Branch
-                            </label>
-
-                            <input id="profBranch"
-                                name="branch"
-                                type="text"
-                                required
-                                maxlength="100"
-                                placeholder="Your branch"
-                                class="form-input">
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="profCgpa"
-                                class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                CGPA
-                            </label>
-
-                            <input id="profCgpa"
-                                name="cgpa"
-                                type="number"
-                                inputmode="decimal"
-                                required
-                                min="0"
-                                max="10"
-                                step="0.01"
-                                placeholder="Your CGPA"
-                                class="form-input">
-
-                        </div>
-
-
-                        <div class="sm:col-span-2 lg:col-span-4">
-
-                            <button id="profileSubmitBtn"
-                                type="submit"
-                                class="primary-btn">
-                                Update Academic Profile
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </section>
-
-
-                <!-- PLACEMENT OPPORTUNITIES -->
-
-                <section>
-
-                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-
-                        <div>
-
-                            <h2 class="text-xl font-bold text-slate-900">
-                                Placement Opportunities
-                            </h2>
-
-                            <p class="mt-1 text-sm text-slate-500">
-                                Explore available company drives and check your eligibility.
-                            </p>
-
-                        </div>
-
-                        <span id="studentDriveCount"
-                            class="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
-                            0 Drives
-                        </span>
-
-                    </div>
-
-
-                    <div id="studentDrivesList"
-                        class="grid gap-5 md:grid-cols-2 xl:grid-cols-3"
-                        aria-live="polite"
-                        aria-busy="false">
-
-                        <div class="empty-state md:col-span-2 xl:col-span-3">
-                            Placement opportunities will appear here.
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <!-- STUDENT APPLICATIONS -->
-
-                <section>
-
-                    <div class="mb-5">
-
-                        <h2 class="text-xl font-bold text-slate-900">
-                            My Applications
-                        </h2>
-
-                        <p class="mt-1 text-sm text-slate-500">
-                            Monitor the status of your submitted placement applications.
-                        </p>
-
-                    </div>
-
-
-                    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-
-                        <div class="overflow-x-auto">
-
-                            <table class="w-full min-w-[650px] text-left text-sm">
-
-                                <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
-
-                                    <tr>
-                                        <th scope="col" class="px-5 py-4">Company</th>
-                                        <th scope="col" class="px-5 py-4">Role</th>
-                                        <th scope="col" class="px-5 py-4">Applied On</th>
-                                        <th scope="col" class="px-5 py-4">Status</th>
-                                    </tr>
-
-                                </thead>
-
-
-                                <tbody id="studentAppsTable"
-                                    class="divide-y divide-slate-100">
-
-                                    <tr>
-                                        <td colspan="4"
-                                            class="px-5 py-8 text-center text-slate-400">
-                                            Your applications will appear here.
-                                        </td>
-                                    </tr>
-
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
-            </section>
-
-
-            <!-- ======================================
-                 COORDINATOR DASHBOARD
-            ======================================= -->
-
-            <section id="coordinatorView"
-                class="hidden mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-
-
-                <!-- COORDINATOR WELCOME -->
-
-                <section class="flex flex-wrap items-center justify-between gap-4">
-
-                    <div>
-
-                        <p class="text-sm font-semibold uppercase tracking-wider text-indigo-600">
-                            Administration
-                        </p>
-
-                        <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-                            Coordinator Dashboard
-                        </h1>
-
-                        <p class="mt-2 text-sm text-slate-500">
-                            Manage placement drives and monitor student applications.
-                        </p>
-
-                    </div>
-
-                    <div class="rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3">
-
-                        <p class="text-xs font-medium uppercase tracking-wide text-indigo-600">
-                            Your Role
-                        </p>
-
-                        <p class="mt-1 font-bold text-indigo-800">
-                            Coordinator
-                        </p>
-
-                    </div>
-
-                </section>
-
-
-                <!-- DASHBOARD STATISTICS -->
-
-                <section>
-
-                    <div class="mb-4">
-
-                        <h2 class="text-lg font-bold text-slate-900">
-                            Placement Overview
-                        </h2>
-
-                        <p class="mt-1 text-sm text-slate-500">
-                            Current placement activity across the portal.
-                        </p>
-
-                    </div>
-
-
-                    <div id="coordStats"
-                        class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
-                        aria-live="polite"
-                        aria-busy="false">
-
-                        <div class="empty-state col-span-2 sm:col-span-3 lg:col-span-5">
-                            Dashboard statistics will appear here.
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <!-- CREATE PLACEMENT DRIVE -->
-
-                <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-
-                    <div class="mb-6">
-
-                        <h2 class="text-lg font-bold text-slate-900">
-                            Create Placement Drive
-                        </h2>
-
-                        <p class="mt-1 text-sm text-slate-500">
-                            Publish a new opportunity for eligible students.
-                        </p>
-
-                    </div>
-
-
-                    <form id="createDriveForm"
-                        class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-
-
-                        <div>
-
-                            <label for="dCompany"
-                                class="mb-2 block text-sm font-semibold text-slate-700">
-                                Company Name
-                            </label>
-
-                            <input id="dCompany"
-                                name="companyName"
-                                type="text"
-                                required
-                                maxlength="150"
-                                placeholder="e.g. Google"
-                                class="form-input">
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="dRole"
-                                class="mb-2 block text-sm font-semibold text-slate-700">
-                                Job Role
-                            </label>
-
-                            <input id="dRole"
-                                name="roleTitle"
-                                type="text"
-                                required
-                                maxlength="150"
-                                placeholder="e.g. Software Engineer"
-                                class="form-input">
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="dPackage"
-                                class="mb-2 block text-sm font-semibold text-slate-700">
-                                Package (LPA)
-                            </label>
-
-                            <input id="dPackage"
-                                name="packageLpa"
-                                type="number"
-                                required
-                                min="0"
-                                step="0.01"
-                                placeholder="e.g. 8.5"
-                                class="form-input">
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="dCgpa"
-                                class="mb-2 block text-sm font-semibold text-slate-700">
-                                Minimum CGPA
-                            </label>
-
-                            <input id="dCgpa"
-                                name="minCgpa"
-                                type="number"
-                                inputmode="decimal"
-                                required
-                                min="0"
-                                max="10"
-                                step="0.01"
-                                placeholder="e.g. 7.0"
-                                class="form-input">
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="dDeadline"
-                                class="mb-2 block text-sm font-semibold text-slate-700">
-                                Application Deadline
-                            </label>
-
-                            <input id="dDeadline"
-                                name="deadline"
-                                type="date"
-                                required
-                                class="form-input">
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="dDesc"
-                                class="mb-2 block text-sm font-semibold text-slate-700">
-                                Description
-                            </label>
-
-                            <textarea id="dDesc"
-                                name="description"
-                                maxlength="2000"
-                                rows="3"
-                                placeholder="Describe the role, required skills, responsibilities, etc."
-                                class="form-input resize-y"></textarea>
-
-                        </div>
-
-
-                        <div class="sm:col-span-2 lg:col-span-3">
-
-                            <button id="createDriveSubmitBtn"
-                                type="submit"
-                                class="primary-btn">
-                                Publish Placement Drive
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </section>
-
-
-                <!-- MANAGE PLACEMENT DRIVES -->
-
-                <section>
-
-                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-
-                        <div>
-
-                            <h2 class="text-xl font-bold text-slate-900">
-                                Manage Placement Drives
-                            </h2>
-
-                            <p class="mt-1 text-sm text-slate-500">
-                                Review posted drives and manage their applicants.
-                            </p>
-
-                        </div>
-
-                        <span id="coordinatorDriveCount"
-                            class="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
-                            0 Drives
-                        </span>
-
-                    </div>
-
-
-                    <div id="coordDrivesList"
-                        class="space-y-4"
-                        aria-live="polite"
-                        aria-busy="false">
-
-                        <div class="empty-state">
-                            Created placement drives will appear here.
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <!-- APPLICANTS SECTION -->
-
-                <section id="applicantsSection"
-                    class="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-
-
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5 sm:p-6">
-
-                        <div>
-
-                            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-                                Drive Management
-                            </p>
-
-                            <h2 id="applicantsTitle"
-                                class="mt-1 text-lg font-bold text-slate-900">
-                                Applicants
-                            </h2>
-
-                            <p class="mt-1 text-sm text-slate-500">
-                                Review student applications and update their status.
-                            </p>
-
-                        </div>
-
-
-                        <button id="closeApplicantsBtn"
-                            type="button"
-                            class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100">
-                            Close
-                        </button>
-
-                    </div>
-
-
-                    <div class="overflow-x-auto">
-
-                        <table class="w-full min-w-[750px] text-left text-sm">
-
-                            <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
-
-                                <tr>
-                                    <th scope="col" class="px-5 py-4">Student</th>
-                                    <th scope="col" class="px-5 py-4">Branch</th>
-                                    <th scope="col" class="px-5 py-4">CGPA</th>
-                                    <th scope="col" class="px-5 py-4">Status</th>
-                                    <th scope="col" class="px-5 py-4">Actions</th>
-                                </tr>
-
-                            </thead>
-
-
-                            <tbody id="applicantsTable"
-                                class="divide-y divide-slate-100">
-
-                                <tr>
-                                    <td colspan="5"
-                                        class="px-5 py-8 text-center text-slate-400">
-                                        Applicant information will appear here.
-                                    </td>
-                                </tr>
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                </section>
-
-            </section>
-
-        </main>
-
-
-        <!-- ==========================================
-             FOOTER
-        =========================================== -->
-
-        <footer class="mt-auto border-t border-slate-200 bg-white">
-
-            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-5">
-
-                <p class="text-sm font-bold text-indigo-700">
-                    CampusConnect<span class="text-slate-400">.</span>
-                </p>
-
-                <p class="text-xs text-slate-400">
-                    Campus Placement Management System
-                </p>
-
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- ==================== TOAST STACK ==================== -->
+<div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ==================== AUTHENTICATION VIEW (ZERO-SCROLL ENTERPRISE SPLIT) ==================== -->
+<div id="authShell" class="auth-shell hidden">
+  <section id="authView" class="auth-layout">
+    <aside class="auth-showcase">
+      <div class="showcase-top">
+        <a href="/" class="brand brand-dark" aria-label="CampusConnect home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+              <path d="M4 17L12 5L20 17H4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">CampusConnect</span>
+        </a>
+        <span class="env-pill">Placement Portal</span>
+      </div>
+
+      <div class="showcase-body">
+        <h1 class="display-serif">Your career starts with the right opportunity.</h1>
+        <p class="showcase-lead">Discover campus placement drives, verify CGPA eligibility in real time, and track every shortlist from one unified university portal.</p>
+
+        <div class="sim-panel glow-card">
+          <div class="sim-header">
+            <div>
+              <span class="sim-kicker">Live Campus Snapshot</span>
+              <h2>Active Placement Activity</h2>
             </div>
+            <span class="env-pill">Live DB</span>
+          </div>
 
-        </footer>
+          <div class="sim-metrics" id="pubStatsGrid">
+            <div class="sim-metric">
+              <span class="sim-metric-val mono" id="pubActiveDrives">—</span>
+              <span class="sim-metric-lbl">Active Drives</span>
+            </div>
+            <div class="sim-metric">
+              <span class="sim-metric-val mono" id="pubStudents">—</span>
+              <span class="sim-metric-lbl">Students</span>
+            </div>
+            <div class="sim-metric">
+              <span class="sim-metric-val mono" id="pubApps">—</span>
+              <span class="sim-metric-lbl">Applications</span>
+            </div>
+          </div>
 
+          <ul id="pubFeaturedList" class="sim-list">
+            <li class="muted">Loading live campus drives…</li>
+          </ul>
+          <p class="sim-footnote">Real-time figures from your university placement database. Sign in to apply.</p>
+        </div>
+      </div>
+
+      <div class="showcase-trust">
+        <div class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Role-Based Spring Security</span>
+        </div>
+        <div class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Duplicate Guard</span>
+        </div>
+        <div class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Live ATS &amp; Analytics</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="auth-stage">
+      <div class="auth-stage-top">
+        <button id="authThemeBtn" class="icon-btn" type="button" aria-label="Switch color theme" title="Switch light / dark theme">
+          <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="ic-moon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+
+      <div class="auth-card-wrap">
+        <div class="auth-card glow-card">
+          <div class="auth-head">
+            <h2 id="authHeading">Sign in to CampusConnect</h2>
+            <p id="authSubheading" class="muted">Enter your university credentials to continue.</p>
+          </div>
+
+          <div class="segmented-tabs" role="group" aria-label="Authentication mode">
+            <button id="tabLogin" type="button" class="seg-tab active-tab" aria-pressed="true">Sign in</button>
+            <button id="tabRegister" type="button" class="seg-tab" aria-pressed="false">Student sign up</button>
+          </div>
+
+          <form id="loginForm" class="form-stack" novalidate>
+            <div class="field">
+              <label for="loginEmail">University Email</label>
+              <input id="loginEmail" type="email" autocomplete="email" required placeholder="you@university.edu">
+            </div>
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <div class="input-with-action">
+                <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password">
+                <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Toggle password visibility">Show</button>
+              </div>
+            </div>
+            <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-lg btn-block">Sign in</button>
+            <p class="auth-switch">New student? <button id="showRegister" type="button" class="link-accent">Create an account</button></p>
+          </form>
+
+          <form id="registerForm" class="form-stack hidden" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="regName">Full Name</label>
+                <input id="regName" type="text" autocomplete="name" maxlength="100" required placeholder="e.g. Ankit Gaurav">
+              </div>
+              <div class="field">
+                <label for="regEmail">University Email</label>
+                <input id="regEmail" type="email" autocomplete="email" required placeholder="you@university.edu">
+              </div>
+            </div>
+            <div class="field">
+              <label for="regPassword">Password</label>
+              <div class="input-with-action">
+                <input id="regPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required placeholder="Minimum 8 characters">
+                <button type="button" class="pw-toggle" data-target="regPassword" aria-label="Toggle password visibility">Show</button>
+              </div>
+              <div class="pw-meter-track"><span id="pwMeter" class="pw-meter-fill"></span></div>
+              <small id="pwHint" class="muted">Use 8+ chars with letters &amp; numbers.</small>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="regBranch">Branch</label>
+                <input id="regBranch" list="branches" maxlength="100" required placeholder="e.g. CSE">
+              </div>
+              <div class="field">
+                <label for="regCgpa">Current CGPA</label>
+                <input id="regCgpa" type="number" min="0" max="10" step="0.01" required placeholder="0.00 – 10.00">
+              </div>
+            </div>
+            <div class="quick-branch-chips" aria-label="Quick select branch">
+              <button type="button" class="mini-chip" data-branch-fill="regBranch">CSE</button>
+              <button type="button" class="mini-chip" data-branch-fill="regBranch">IT</button>
+              <button type="button" class="mini-chip" data-branch-fill="regBranch">ECE</button>
+              <button type="button" class="mini-chip" data-branch-fill="regBranch">EEE</button>
+              <button type="button" class="mini-chip" data-branch-fill="regBranch">Mechanical</button>
+              <button type="button" class="mini-chip" data-branch-fill="regBranch">Civil</button>
+            </div>
+            <datalist id="branches">
+              <option value="CSE"><option value="IT"><option value="ECE"><option value="EEE"><option value="Mechanical"><option value="Civil"><option value="AI &amp; ML"><option value="Data Science">
+            </datalist>
+            <button id="registerSubmitBtn" type="submit" class="btn btn-primary btn-lg btn-block">Create student account</button>
+            <p class="auth-switch">Already registered? <button id="showLogin" type="button" class="link-accent">Sign in instead</button></p>
+          </form>
+        </div>
+        <p class="auth-role-note">Students register directly &middot; Coordinators sign in with institutional credentials.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== AUTHENTICATED APP SHELL ==================== -->
+<div id="appShell" class="app-shell hidden">
+
+  <!-- MOBILE SIDEBAR BACKDROP -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+  <!-- WORKSPACE SIDEBAR -->
+  <aside id="sidebar" class="sidebar" aria-label="Workspace navigation">
+    <div class="sidebar-head">
+      <a href="/" class="brand" aria-label="CampusConnect home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M4 17L12 5L20 17H4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text sidebar-label">CampusConnect</span>
+      </a>
+      <button id="sidebarCollapseBtn" class="icon-btn-flat sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" title="Toggle sidebar ([)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+      </button>
     </div>
 
+    <!-- Dynamic Role Navigation injected cleanly -->
+    <nav id="sidebarNav" class="sidebar-nav" aria-label="Primary sections"></nav>
 
-    <!-- ==========================================
-         JAVASCRIPT MODULES
-         Load in dependency order.
-    =========================================== -->
+    <!-- Sidebar Footer: User Card + Shortcuts + Sign Out -->
+    <div class="sidebar-foot">
+      <div id="sidebarContextPill" class="sidebar-context-pill sidebar-label"></div>
 
-    <script src="/js/app.js" defer></script>
-    <script src="/js/auth.js" defer></script>
-    <script src="/js/student.js" defer></script>
-    <script src="/js/coordinator.js" defer></script>
+      <div class="sidebar-user">
+        <span id="navAvatar" class="avatar">U</span>
+        <div class="user-meta sidebar-label">
+          <span id="navUserName" class="user-name">User</span>
+          <span id="navUserRoleBadge" class="user-role">Student</span>
+        </div>
+      </div>
 
+      <div class="sidebar-foot-actions">
+        <button id="shortcutsBtn" type="button" class="btn btn-outline btn-sm sidebar-label" title="Keyboard shortcuts (?)">
+          <kbd>?</kbd> Shortcuts
+        </button>
+        <button id="logoutBtn" type="button" class="btn btn-outline btn-sm" title="Sign out">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="sidebar-label">Sign out</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT COLUMN -->
+  <div class="app-main">
+
+    <!-- STICKY COMMAND TOPBAR -->
+    <header class="app-topbar">
+      <div class="app-topbar-left">
+        <button id="mobileMenuBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="breadcrumb">
+          <span id="topbarSection" class="breadcrumb-current">Overview</span>
+          <span id="topbarSub" class="breadcrumb-sub"></span>
+        </div>
+      </div>
+
+      <div class="app-topbar-right">
+        <button id="cmdPaletteBtn" class="cmd-trigger" type="button" aria-label="Open command palette">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Search or jump…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <button id="refreshDataBtn" class="icon-btn" type="button" aria-label="Refresh live data" title="Sync latest data">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+
+        <div class="notif-wrap" id="notifWrap">
+          <button id="notifBtn" class="icon-btn" type="button" aria-label="Activity & notifications" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span id="notifDot" class="notif-dot hidden">0</span>
+          </button>
+          <div id="notifPopover" class="popover hidden" role="region" aria-label="Activity log">
+            <div class="popover-head">
+              <h3>Activity Center</h3>
+              <button id="clearNotifsBtn" type="button" class="link-subtle">Clear all</button>
+            </div>
+            <ul id="notifList" class="notif-list"></ul>
+          </div>
+        </div>
+
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch color theme" title="Toggle light / dark mode">
+          <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="ic-moon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" class="app-content">
+
+      <!-- ==================== STUDENT WORKSPACE ==================== -->
+      <section id="studentView" class="workspace hidden">
+
+        <!-- STUDENT VIEW 1: OVERVIEW -->
+        <div id="stPanelOverview" class="ws-panel">
+          <div id="stShortlistBanner" class="celebrate-banner hidden"></div>
+
+          <div class="workspace-header">
+            <div class="hero-copy">
+              <span class="hero-eyebrow" id="stDateBadge">Placement Season</span>
+              <h1 id="stHello" class="display-serif">Good evening</h1>
+              <p id="stSub" class="muted">Loading your placement feed…</p>
+            </div>
+
+            <div class="readiness-widget glow-card" id="readinessWidget" role="button" tabindex="0" title="Click to inspect readiness breakdown">
+              <svg class="readiness-ring" viewBox="0 0 88 88" aria-hidden="true">
+                <circle class="ring-track" cx="44" cy="44" r="36"/>
+                <circle id="readinessArc" class="ring-fill" cx="44" cy="44" r="36" stroke-dasharray="226.19" stroke-dashoffset="226.19"/>
+              </svg>
+              <div class="readiness-center">
+                <strong id="readinessScore" class="mono">0%</strong>
+                <span>Ready</span>
+              </div>
+              <div class="readiness-info">
+                <strong>Placement Readiness</strong>
+                <p id="readinessText" class="muted">Analyzing your profile…</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Deadline Live Ticker -->
+          <div id="stUrgentTicker" class="urgent-ticker hidden"></div>
+
+          <!-- Student KPI Strip -->
+          <div id="stStats" class="kpi-grid"></div>
+
+          <!-- Overview 2-Column Bento -->
+          <div class="bento-grid">
+            <div class="surface-card glow-card bento-main">
+              <div class="card-head-row">
+                <div>
+                  <h2 class="section-title">Top Picks For You</h2>
+                  <p class="muted sm">Ranked by package, deadline urgency, and your CGPA headroom.</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-st-jump="drives">View all drives &rarr;</button>
+              </div>
+              <div id="stTopPicks" class="picks-grid"></div>
+            </div>
+
+            <div class="surface-card glow-card bento-side">
+              <div class="card-head-row">
+                <div>
+                  <h2 class="section-title">Recent Status</h2>
+                  <p class="muted sm">Latest updates on your submissions.</p>
+                </div>
+                <button type="button" class="link-accent sm" data-st-jump="applications">All</button>
+              </div>
+              <div id="stRecentApps" class="mini-timeline"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDENT VIEW 2: EXPLORE DRIVES -->
+        <div id="stPanelDrives" class="ws-panel hidden">
+          <div class="panel-intro">
+            <div>
+              <h1 class="display-serif">Explore Placement Drives</h1>
+              <p class="muted">Filter by eligibility, package floor, and closing window. Compare up to 3 offers side-by-side.</p>
+            </div>
+            <div class="view-toggle" role="group" aria-label="Layout view">
+              <button id="stViewGrid" type="button" class="view-btn active" title="Cards view">Cards</button>
+              <button id="stViewList" type="button" class="view-btn" title="Compact list view">List</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="driveSearch" type="search" placeholder="Search company, role, tech stack, or keywords…" aria-label="Search drives">
+            </div>
+            <div class="toolbar-controls">
+              <div class="pkg-filter-pill" title="Minimum package filter">
+                <span class="muted sm">Min LPA:</span>
+                <input id="driveMinPkg" type="range" min="0" max="25" step="1" value="0" class="mini-range" aria-label="Minimum package in LPA">
+                <output id="driveMinPkgOut" class="mono">Any</output>
+              </div>
+              <select id="driveSort" aria-label="Sort drives">
+                <option value="match">Best eligibility match</option>
+                <option value="deadline">Closing soonest</option>
+                <option value="pay">Highest package (LPA)</option>
+                <option value="cgpa">Lowest CGPA cutoff</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div id="driveFilters" class="chips" role="group" aria-label="Filter drives"></div>
+            <span id="studentDriveCount" class="result-count mono"></span>
+          </div>
+
+          <div id="studentDrivesList" class="drives-grid" aria-busy="true"></div>
+        </div>
+
+        <!-- STUDENT VIEW 3: MY APPLICATIONS -->
+        <div id="stPanelApplications" class="ws-panel hidden">
+          <div class="panel-intro">
+            <div>
+              <h1 class="display-serif">My Applications</h1>
+              <p class="muted">Follow every application from submission to shortlisting and export your placement dossier.</p>
+            </div>
+            <div class="toolbar-controls">
+              <select id="appStatusFilter" aria-label="Filter applications by status">
+                <option value="ALL">All statuses</option>
+                <option value="APPLIED">Under Review</option>
+                <option value="SHORTLISTED">Shortlisted</option>
+                <option value="REJECTED">Not Selected</option>
+              </select>
+              <button id="downloadSummaryBtn" type="button" class="btn btn-outline btn-sm">Export Dossier (.txt)</button>
+            </div>
+          </div>
+
+          <div class="surface-card glow-card funnel-card">
+            <div class="funnel-meta" id="stFunnelMeta"></div>
+            <div id="stFunnelBar" class="funnel-bar"></div>
+          </div>
+
+          <div id="studentAppsCards" class="app-cards-list"></div>
+        </div>
+
+        <!-- STUDENT VIEW 4: PREP PLANNER & CALENDAR -->
+        <div id="stPanelPlanner" class="ws-panel hidden">
+          <div class="panel-intro">
+            <div>
+              <h1 class="display-serif">Prep Planner &amp; Deadlines</h1>
+              <p class="muted">Never miss a closing date. Track daily placement practice and run timed deep-work blocks.</p>
+            </div>
+          </div>
+
+          <div class="planner-grid">
+            <!-- Calendar -->
+            <section class="surface-card glow-card planner-cal-card">
+              <div class="card-head-row">
+                <div>
+                  <h2 class="section-title">Deadline Calendar</h2>
+                  <p class="muted sm">Click any highlighted date to inspect drives closing that day.</p>
+                </div>
+                <div class="cal-nav">
+                  <button type="button" class="btn btn-outline btn-sm" id="plPrev" aria-label="Previous month">&lsaquo;</button>
+                  <strong id="plMonth" class="mono"></strong>
+                  <button type="button" class="btn btn-outline btn-sm" id="plNext" aria-label="Next month">&rsaquo;</button>
+                </div>
+              </div>
+              <div id="plCal" class="pl-cal"></div>
+              <div class="cal-legend">
+                <span><i class="dot-leg eligible"></i> Eligible</span>
+                <span><i class="dot-leg applied"></i> Applied</span>
+                <span><i class="dot-leg locked"></i> Cutoff Locked</span>
+              </div>
+              <div id="plDay" class="pl-day"></div>
+            </section>
+
+            <!-- Custom Checklist + 14-day Streak -->
+            <section class="surface-card glow-card">
+              <div class="card-head-row">
+                <div>
+                  <h2 class="section-title">Interview Readiness Checklist</h2>
+                  <p id="plMsg" class="muted sm"></p>
+                </div>
+                <span id="plPctBadge" class="badge badge-shortlisted mono">0%</span>
+              </div>
+              <div class="meter-track" style="margin-bottom:14px"><span id="plBar" class="meter-fill ok" style="width:0%"></span></div>
+              <ul id="plList" class="pl-list"></ul>
+              <form id="plAddForm" class="pl-add-form">
+                <input id="plAddInput" type="text" maxlength="80" placeholder="Add custom prep task (e.g. Revise SQL joins)…">
+                <button type="submit" class="btn btn-outline btn-sm">Add</button>
+              </form>
+
+              <div class="streak-box">
+                <div class="streak-top">
+                  <div>
+                    <strong id="plStreak" class="mono">0-day streak</strong>
+                    <span class="muted sm">Last 14 days</span>
+                  </div>
+                  <button type="button" id="plPracticed" class="btn btn-teal btn-sm">Log today's prep</button>
+                </div>
+                <div id="plHeatmap" class="heatmap-14" aria-label="14-day practice streak"></div>
+              </div>
+            </section>
+
+            <!-- Focus Pomodoro Timer with SVG Ring -->
+            <section class="surface-card glow-card focus-card">
+              <div class="card-head-row">
+                <div>
+                  <h2 class="section-title">Deep-Work Focus Timer</h2>
+                  <p class="muted sm">Structured blocks for DSA, aptitude &amp; mock rounds.</p>
+                </div>
+                <span id="plSessions" class="badge badge-neutral mono">0 blocks today</span>
+              </div>
+              <div class="focus-presets" role="group" aria-label="Timer presets">
+                <button type="button" class="mini-chip active-chip" data-timer-min="25">25m Focus</button>
+                <button type="button" class="mini-chip" data-timer-min="50">50m Mock Test</button>
+                <button type="button" class="mini-chip" data-timer-min="5">5m Break</button>
+              </div>
+              <div class="focus-ring-wrap">
+                <svg class="focus-svg" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="ring-track" cx="60" cy="60" r="52"/>
+                  <circle id="plTimerArc" class="ring-fill focus-arc" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"/>
+                </svg>
+                <output id="plTime" class="focus-time mono">25:00</output>
+              </div>
+              <div class="focus-actions">
+                <button type="button" id="plStart" class="btn btn-primary">Start Session</button>
+                <button type="button" id="plReset" class="btn btn-outline">Reset</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- STUDENT VIEW 5: CGPA LAB & PROFILE -->
+        <div id="stPanelProfile" class="ws-panel hidden">
+          <div class="panel-intro">
+            <div>
+              <h1 class="display-serif">CGPA Lab &amp; Academic Profile</h1>
+              <p class="muted">Keep your academic record synced and plan the exact SGPA needed to unlock dream packages.</p>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <form id="profileForm" class="surface-card glow-card form-stack">
+              <div>
+                <h2 class="section-title">Academic Record</h2>
+                <p class="muted sm">Saving updates immediately recalculates drive eligibility on the server.</p>
+              </div>
+              <div class="field">
+                <label for="profName">Full Name</label>
+                <input id="profName" type="text" disabled>
+              </div>
+              <div class="field">
+                <label for="profEmail">University Email</label>
+                <input id="profEmail" type="email" disabled>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="profBranch">Branch / Department</label>
+                  <input id="profBranch" list="branches" maxlength="100" required>
+                </div>
+                <div class="field">
+                  <label for="profCgpa">Current CGPA (0.00 – 10.00)</label>
+                  <input id="profCgpa" type="number" min="0" max="10" step="0.01" required>
+                </div>
+              </div>
+              <div class="quick-branch-chips">
+                <button type="button" class="mini-chip" data-branch-fill="profBranch">CSE</button>
+                <button type="button" class="mini-chip" data-branch-fill="profBranch">IT</button>
+                <button type="button" class="mini-chip" data-branch-fill="profBranch">ECE</button>
+                <button type="button" class="mini-chip" data-branch-fill="profBranch">EEE</button>
+                <button type="button" class="mini-chip" data-branch-fill="profBranch">Mechanical</button>
+              </div>
+              <div class="form-actions">
+                <button id="profileSubmitBtn" type="submit" class="btn btn-primary">Save Academic Profile</button>
+              </div>
+            </form>
+
+            <div class="stack-col">
+              <div class="surface-card glow-card whatif-card">
+                <div class="card-head-row">
+                  <div>
+                    <h2 class="section-title">What-If CGPA Simulator</h2>
+                    <p class="muted sm">Drag to see which locked drives and packages open up.</p>
+                  </div>
+                  <output id="whatIfVal" class="whatif-pill mono">7.50</output>
+                </div>
+                <input id="whatIf" class="range-slider range-slider-light" type="range" min="0" max="10" step="0.1" value="7.5" aria-label="Simulate target CGPA">
+                <p id="whatIfOut" class="whatif-summary"></p>
+                <div id="whatIfUnlocked" class="whatif-list"></div>
+              </div>
+
+              <div class="surface-card glow-card">
+                <h2 class="section-title">Next-Semester SGPA Target Calculator</h2>
+                <p class="muted sm" style="margin-bottom:14px">Find the exact SGPA you need next semester to hit a target cutoff.</p>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="sgpaDoneSems">Completed Semesters</label>
+                    <input id="sgpaDoneSems" type="number" min="1" max="7" value="4">
+                  </div>
+                  <div class="field">
+                    <label for="sgpaTarget">Target Overall CGPA</label>
+                    <input id="sgpaTarget" type="number" min="0" max="10" step="0.05" value="8.00">
+                  </div>
+                </div>
+                <div id="sgpaResult" class="sgpa-result"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FLOATING COMPARE TRAY -->
+        <div id="compareTray" class="compare-tray hidden" role="region" aria-label="Drive comparison tray">
+          <div class="compare-tray-info">
+            <strong id="compareCount">0 selected</strong>
+            <span class="muted sm">Compare up to 3 drives</span>
+          </div>
+          <div id="comparePills" class="compare-pills"></div>
+          <div class="compare-tray-actions">
+            <button id="clearCompareBtn" type="button" class="btn btn-outline btn-sm">Clear</button>
+            <button id="openCompareBtn" type="button" class="btn btn-primary btn-sm">Compare Now</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== COORDINATOR WORKSPACE ==================== -->
+      <section id="coordinatorView" class="workspace hidden">
+
+        <!-- COORD VIEW 1: EXECUTIVE OVERVIEW -->
+        <div id="coPanelOverview" class="ws-panel">
+          <div class="workspace-header">
+            <div class="hero-copy">
+              <span class="hero-eyebrow">Coordinator Command Center</span>
+              <h1 class="display-serif">Placement Desk</h1>
+              <p class="muted">Monitor recruitment velocity, catch stalled pipelines early, and publish campus drives in seconds.</p>
+            </div>
+            <div class="hero-actions">
+              <button id="openPublishModalBtn" type="button" class="btn btn-primary btn-lg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Publish New Drive</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="coordStats" class="kpi-grid kpi-grid-5" aria-busy="true"></div>
+
+          <div class="bento-grid">
+            <div class="surface-card glow-card bento-main">
+              <div class="card-head-row">
+                <div>
+                  <h2 class="section-title">Needs Your Attention</h2>
+                  <p class="muted sm">Smart operational alerts computed from deadlines and pending reviews.</p>
+                </div>
+                <span id="coAlertCount" class="badge badge-applied mono">0 alerts</span>
+              </div>
+              <div id="coInsightsList" class="insights-list"></div>
+            </div>
+
+            <div class="surface-card glow-card bento-side">
+              <div class="card-head-row">
+                <div>
+                  <h2 class="section-title">Quick Actions</h2>
+                  <p class="muted sm">Common coordinator workflows.</p>
+                </div>
+              </div>
+              <div class="quick-actions-col">
+                <button type="button" class="qa-btn" id="qaPublishBtn">
+                  <strong>Publish a placement drive</strong>
+                  <span class="muted sm">Start from SDE, Analyst, or GET templates</span>
+                </button>
+                <button type="button" class="qa-btn" data-co-jump="pipeline">
+                  <strong>Review applicant pipelines</strong>
+                  <span class="muted sm">Kanban drag-and-drop &amp; bulk shortlist</span>
+                </button>
+                <button type="button" class="qa-btn" id="qaExportFullBtn">
+                  <strong>Export placement report (.csv)</strong>
+                  <span class="muted sm">All drives &amp; conversion metrics</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COORD VIEW 2: DRIVES MANAGER -->
+        <div id="coPanelDrives" class="ws-panel hidden">
+          <div class="panel-intro">
+            <div>
+              <h1 class="display-serif">Manage Placement Drives</h1>
+              <p class="muted">Search, duplicate, inspect conversion rates, or jump directly into any drive's applicant pipeline.</p>
+            </div>
+            <button id="openPublishModalBtn2" type="button" class="btn btn-primary">
+              + Publish Drive
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="coordDriveSearch" type="search" placeholder="Search drives by company or role…" aria-label="Search coordinator drives">
+            </div>
+            <div class="toolbar-controls">
+              <select id="coordDriveFilter" aria-label="Filter drives by status">
+                <option value="all">All drives</option>
+                <option value="active">Active</option>
+                <option value="soon">Closing ≤ 7 days</option>
+                <option value="closed">Closed</option>
+              </select>
+              <select id="coordDriveSort" aria-label="Sort coordinator drives">
+                <option value="applicants">Most applicants</option>
+                <option value="deadline">Closing soonest</option>
+                <option value="pay">Highest package</option>
+              </select>
+            </div>
+          </div>
+          <div id="coordDrivesList" class="drives-grid" aria-busy="true"></div>
+        </div>
+
+        <!-- COORD VIEW 3: APPLICANT PIPELINE (ATS) -->
+        <div id="coPanelPipeline" class="ws-panel hidden">
+          <div class="surface-card glow-card pipeline-shell">
+            <div class="pipeline-header">
+              <div class="pipeline-drive-picker">
+                <label for="pipelineDriveSelect" class="sr-only">Select placement drive</label>
+                <select id="pipelineDriveSelect" class="drive-select-lg"></select>
+                <span id="pipelineDriveMeta" class="muted sm"></span>
+              </div>
+              <div class="pipeline-actions">
+                <div class="view-toggle" role="group" aria-label="Pipeline view">
+                  <button id="pipeViewKanban" type="button" class="view-btn active">Kanban</button>
+                  <button id="pipeViewTable" type="button" class="view-btn">Table</button>
+                </div>
+                <button id="autoShortlistBtn" type="button" class="btn btn-teal btn-sm">Auto-Shortlist</button>
+                <button id="exportBtn" type="button" class="btn btn-outline btn-sm">Export CSV</button>
+              </div>
+            </div>
+
+            <div class="pipeline-filters">
+              <div class="toolbar-search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="appSearch" type="search" placeholder="Filter by student name, email, or branch…" aria-label="Search applicants">
+              </div>
+              <select id="appBranchFilter" aria-label="Filter by branch">
+                <option value="ALL">All branches</option>
+              </select>
+              <input id="appMin" type="number" min="0" max="10" step="0.1" placeholder="Min CGPA" aria-label="Minimum CGPA" class="input-compact">
+              <span id="pipelineFilterCount" class="result-count mono"></span>
+            </div>
+
+            <div id="bulkBar" class="bulk-bar hidden">
+              <span id="bulkCount" class="mono">0 selected</span>
+              <div class="bulk-actions">
+                <button type="button" class="btn btn-teal btn-sm" data-bulk-status="SHORTLISTED">Shortlist</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" data-bulk-status="REJECTED">Reject</button>
+                <button type="button" class="btn btn-outline btn-sm" data-bulk-status="APPLIED">Reset</button>
+                <button type="button" class="btn btn-outline btn-sm" id="bulkCopyEmailsBtn">Copy Emails</button>
+                <button type="button" class="link-subtle" id="bulkClearBtn">Clear</button>
+              </div>
+            </div>
+
+            <div id="applicantsBoard" class="kanban-board"></div>
+            <div id="applicantsTableWrap" class="table-wrap hidden">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:36px"><input type="checkbox" id="selectAllApplicants" aria-label="Select all"></th>
+                    <th>Student</th>
+                    <th>Branch</th>
+                    <th>CGPA</th>
+                    <th>Rating</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="applicantsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- COORD VIEW 4: ANALYTICS STUDIO -->
+        <div id="coPanelAnalytics" class="ws-panel hidden">
+          <div class="panel-intro">
+            <div>
+              <h1 class="display-serif">Analytics &amp; Placement Insights</h1>
+              <p class="muted">Real-time funnel conversion, branch participation, CGPA bands, and compensation benchmarks.</p>
+            </div>
+            <button id="exportFullAnalyticsBtn" type="button" class="btn btn-outline btn-sm">Export Full Report (.csv)</button>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="surface-card glow-card">
+              <h2 class="section-title">Pipeline Conversion Split</h2>
+              <p class="muted sm">Distribution across all campus applications.</p>
+              <div class="donut-layout">
+                <svg id="statusDonutSvg" class="svg-donut" viewBox="0 0 140 140" aria-label="Pipeline split chart"></svg>
+                <ul id="donutLegend" class="donut-legend"></ul>
+              </div>
+            </div>
+
+            <div class="surface-card glow-card">
+              <h2 class="section-title">Branch Participation &amp; Shortlists</h2>
+              <p class="muted sm">Total applicants vs shortlisted per department.</p>
+              <div id="branchBars" class="bars-list"></div>
+            </div>
+
+            <div class="surface-card glow-card">
+              <h2 class="section-title">Applicant CGPA Distribution</h2>
+              <p class="muted sm">Academic standing of students applying to drives.</p>
+              <div id="cgpaHistogram" class="histogram"></div>
+            </div>
+
+            <div class="surface-card glow-card">
+              <h2 class="section-title">Top Drives Leaderboard</h2>
+              <p class="muted sm">Highest engagement and compensation drives.</p>
+              <div class="table-wrap">
+                <table class="data-table compact">
+                  <thead><tr><th>Company &amp; Role</th><th>Package</th><th>Apps</th><th>Shortlisted</th></tr></thead>
+                  <tbody id="topDrivesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ==================== SLIDE-OVER INSPECTOR DRAWER ==================== -->
+<div id="driveDrawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+<aside id="driveDrawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-head">
+    <div class="drawer-brand">
+      <span id="drawerAvatar" class="company-avatar lg">C</span>
+      <div>
+        <h2 id="drawerTitle">Details</h2>
+        <p id="drawerRole" class="muted">Subtitle</p>
+      </div>
+    </div>
+    <button id="closeDrawerBtn" type="button" class="icon-btn-flat" aria-label="Close drawer">&times;</button>
+  </div>
+  <div id="drawerBody" class="drawer-body"></div>
+  <div id="drawerFooter" class="drawer-foot"></div>
+</aside>
+
+<!-- ==================== PUBLISH DRIVE MODAL ==================== -->
+<dialog id="publishDriveDlg" class="modal-dlg modal-lg">
+  <div class="modal-head">
+    <div>
+      <h2>Publish Placement Drive</h2>
+      <p class="muted sm">Use a quick role template or enter custom recruitment details.</p>
+    </div>
+    <button type="button" class="icon-btn-flat" id="closePublishDlg" aria-label="Close">&times;</button>
+  </div>
+  <div class="template-strip">
+    <span class="muted sm">Templates:</span>
+    <button type="button" class="mini-chip" data-drive-tpl="sde">SDE-1 Full Stack</button>
+    <button type="button" class="mini-chip" data-drive-tpl="data">Data Analyst</button>
+    <button type="button" class="mini-chip" data-drive-tpl="get">Graduate Engineer</button>
+    <button type="button" class="mini-chip" data-drive-tpl="cloud">Cloud &amp; DevOps</button>
+  </div>
+  <form id="createDriveForm" class="form-stack">
+    <div class="field-row">
+      <div class="field">
+        <label for="dCompany">Company Name</label>
+        <input id="dCompany" maxlength="150" required placeholder="e.g. Atlassian, Razorpay, TCS Digital">
+      </div>
+      <div class="field">
+        <label for="dRole">Job Role</label>
+        <input id="dRole" maxlength="150" required placeholder="e.g. Software Development Engineer">
+      </div>
+    </div>
+    <div class="field-row-3">
+      <div class="field">
+        <label for="dPackage">Package (LPA)</label>
+        <input id="dPackage" type="number" min="0" step="0.1" required placeholder="12.5">
+      </div>
+      <div class="field">
+        <label for="dCgpa">Min CGPA Cutoff</label>
+        <input id="dCgpa" type="number" min="0" max="10" step="0.1" required placeholder="7.0">
+      </div>
+      <div class="field">
+        <label for="dDeadline">Application Deadline</label>
+        <input id="dDeadline" type="date" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="dDesc">Role Description &amp; Eligibility Notes</label>
+      <textarea id="dDesc" rows="4" maxlength="2000" placeholder="Include tech stack, interview rounds, job location, and internship/PPO terms…"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" id="cancelPublishDlg">Cancel</button>
+      <button id="createDriveSubmitBtn" type="submit" class="btn btn-primary">Publish Drive</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ==================== COMPARE DRIVES MODAL ==================== -->
+<dialog id="compareDlg" class="modal-dlg modal-xl">
+  <div class="modal-head">
+    <div>
+      <h2>Compare Placement Drives</h2>
+      <p class="muted sm">Side-by-side offer breakdown with highlighted advantages.</p>
+    </div>
+    <button type="button" class="icon-btn-flat" id="closeCompareDlg" aria-label="Close">&times;</button>
+  </div>
+  <div id="compareBody" class="compare-grid"></div>
+</dialog>
+
+<!-- ==================== AUTO-SHORTLIST MODAL ==================== -->
+<dialog id="autoShortlistDlg" class="modal-dlg">
+  <div class="modal-head">
+    <div>
+      <h2>Auto-Shortlist Candidates</h2>
+      <p class="muted sm">Promote all <strong>Applied</strong> students meeting your CGPA threshold.</p>
+    </div>
+    <button type="button" class="icon-btn-flat" id="closeAutoShortlistDlg" aria-label="Close">&times;</button>
+  </div>
+  <form id="autoShortlistForm" class="form-stack">
+    <div class="field">
+      <label for="autoShortlistCgpa">Minimum CGPA to Shortlist</label>
+      <input id="autoShortlistCgpa" type="number" min="0" max="10" step="0.05" value="8.0" required>
+    </div>
+    <p id="autoShortlistPreview" class="muted sm"></p>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" id="cancelAutoShortlist">Cancel</button>
+      <button id="confirmAutoShortlistBtn" type="submit" class="btn btn-teal">Shortlist Matching</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ==================== COMMAND PALETTE (Ctrl+K) ==================== -->
+<dialog id="cmdDlg" class="cmd-dlg">
+  <div class="cmd-input-row">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="cmdInput" type="search" placeholder="Search drives, jump to views, or trigger actions…" autocomplete="off">
+    <kbd>ESC</kbd>
+  </div>
+  <ul id="cmdList" class="cmd-list" role="listbox"></ul>
+</dialog>
+
+<!-- ==================== KEYBOARD SHORTCUTS MODAL (?) ==================== -->
+<dialog id="shortcutsDlg" class="modal-dlg modal-sm">
+  <div class="modal-head">
+    <div>
+      <h2>Keyboard Shortcuts</h2>
+      <p class="muted sm">Navigate CampusConnect without touching the mouse.</p>
+    </div>
+    <button type="button" class="icon-btn-flat" id="closeShortcutsDlg" aria-label="Close">&times;</button>
+  </div>
+  <ul class="shortcuts-list">
+    <li><span>Open Command Palette</span><kbd>Ctrl K</kbd></li>
+    <li><span>Toggle Sidebar</span><kbd>[</kbd></li>
+    <li><span>Show Shortcuts</span><kbd>?</kbd></li>
+    <li><span>Switch Theme</span><kbd>Shift D</kbd></li>
+    <li><span>Close Drawer / Dialog</span><kbd>Esc</kbd></li>
+  </ul>
+</dialog>
+
+<!-- ==================== CONFIRM DIALOG ==================== -->
+<dialog id="confirmDlg" class="modal-dlg modal-sm">
+  <form method="dialog">
+    <h3 id="confirmTitle" class="confirm-title">Confirm Action</h3>
+    <p id="confirmMsg" class="muted"></p>
+    <div class="modal-foot">
+      <button class="btn btn-outline" value="cancel">Cancel</button>
+      <button id="confirmOk" class="btn btn-primary" value="ok">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/js/app.js?v=7.1"></script>
+<script src="/js/ui.js?v=7.1"></script>
+<script src="/js/auth.js?v=7.1"></script>
+<script src="/js/student.js?v=7.1"></script>
+<script src="/js/coordinator.js?v=7.1"></script>
 </body>
 </html>

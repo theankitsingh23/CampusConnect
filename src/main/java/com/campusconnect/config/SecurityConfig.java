@@ -87,6 +87,7 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/auth/register",
                                 "/api/auth/csrf",
+                                "/api/public/**",
                                 "/error"
                         ).permitAll()
 

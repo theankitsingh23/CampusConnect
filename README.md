@@ -148,3 +148,20 @@ Navigate to `http://localhost:8080`. Register as a student or sign in with the c
 ## 👨‍💻 Author
 **Ankit Gaurav**  
 B.Tech Computer Science and Engineering
+
+---
+
+## 🎨 UI v2 (redesign)
+- New "Doon Valley" look: pine, marigold and river-blue palette with light and dark themes (Bricolage Grotesque + DM Sans).
+- Sign-in screen with a live CGPA eligibility slider, password strength meter and show/hide password.
+- Student: greeting and stat tiles, search / filter chips / sort, saved drives, CGPA-gap meter on every drive, "what if my CGPA changes" simulator, confirm dialogs.
+- Coordinator: animated stats, pipeline donut, applicants-by-branch bars, drag-and-drop applicant board, search and CGPA filter, CSV export.
+- Backend and API are unchanged; `app.js` and `auth.js` are untouched.
+
+
+## Planner tab (v3)
+Student Planner tab: deadline calendar from live drives, prep checklist with progress and daily streak, 25/5 focus timer. Progress is stored in the browser (localStorage).
+
+## Smart layer (v4)
+- Student: "Top picks" strip (best-paying drives you can apply to now) and a confetti celebration when a new shortlist arrives.
+- Coordinator: "Needs your attention" panel (drives closing with no applicants, applicants waiting over 5 days, closed drives with pending applicants), each jumping to the pipeline.
